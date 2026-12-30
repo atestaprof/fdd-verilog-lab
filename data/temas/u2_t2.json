@@ -1,0 +1,131 @@
+{
+  "slug": "2-2-familias-logicas",
+  "unitId": 2,
+  "unitRoman": "II",
+  "codigo": "2.2",
+  "titulo": "Características de las Familias Lógicas",
+  "subtitulo": "Compara niveles de voltaje, márgenes de ruido, fan-out, consumo y compatibilidad eléctrica entre TTL (74LS), CMOS (74HC) y LVCMOS (3.3 V).",
+  "badge": "Unidad II · Subtema 2.2",
+  "simulatorId": "logicfamilies",
+  "prevRoute": {
+    "label": "2.1 Escala de Integración",
+    "href": "#tema/2-1-escala-integracion"
+  },
+  "nextRoute": {
+    "label": "2.3 Dispositivos PLD / FPGA",
+    "href": "#tema/2-3-pld"
+  },
+  "aprende": {
+    "eyebrow": "Aprende · Parámetros eléctricos TTL vs. CMOS / LVCMOS",
+    "heading": "Niveles lógicos, márgenes de ruido y compatibilidad entre familias",
+    "lead": "Una familia lógica agrupa circuitos integrados fabricados con la misma tecnología de transistores (bipolares BJT en TTL o MOSFET complementarios en CMOS). Comprender sus umbrales de voltaje garantiza inmunidad al ruido e impide daños al interconectar placas FPGA de 3.3 V con electrónica clásica de 5 V.",
+    "concepts": [
+      {
+        "title": "Umbrales de salida y entrada (VOH, VOL, VIH, VIL)",
+        "text": "VOH(min) y VOL(max) son los voltajes garantizados por el emisor para 1 y 0. VIH(min) y VIL(max) son los umbrales que exige el receptor. Entre VIL y VIH existe una zona prohibida (indeterminada) que debe evitarse en estado estable."
+      },
+      {
+        "title": "Márgenes de ruido (NMH y NML)",
+        "text": "Cuantifican cuánta interferencia eléctrica soporta una línea sin corromper el bit transmitido: NMH = VOH(min) - VIH(min) para nivel alto y NML = VIL(max) - VOL(max) para nivel bajo. Las familias CMOS ofrecen márgenes mucho mayores que TTL."
+      },
+      {
+        "title": "Fan-out, retardo (tp) y consumo de potencia",
+        "text": "El fan-out indica cuántas entradas puede excitar una salida sin salirse de sus especificaciones. TTL consume potencia estática apreciable; CMOS tiene consumo estático casi nulo y potencia dinámica proporcional a f · C · Vdd²."
+      },
+      {
+        "title": "Salidas especiales (Tótem-pole, Open-Drain y Tri-State Z)",
+        "text": "Las salidas tótem-pole/push-pull manejan activamente 0 y 1; colector/drenador abierto requiere resistencia pull-up (bus I2C, wired-AND); y las salidas de tercer estado (alta impedancia Z) permiten compartir buses bidireccionales."
+      }
+    ],
+    "formulas": [
+      {
+        "title": "Margen de ruido en alto",
+        "expr": "NM_H = V_OH(min) - V_IH(min)",
+        "desc": "Debe ser positivo (> 0 V) para garantizar lectura segura del 1 lógico."
+      },
+      {
+        "title": "Margen de ruido en bajo",
+        "expr": "NM_L = V_IL(max) - V_OL(max)",
+        "desc": "Debe ser positivo (> 0 V) para garantizar lectura segura del 0 lógico."
+      },
+      {
+        "title": "Regla de compatibilidad Driver → Receptor",
+        "expr": "V_OH(drv) ≥ V_IH(rx)  y  V_OL(drv) ≤ V_IL(rx)",
+        "desc": "Además, el voltaje máximo del driver nunca debe superar V_DD(max) del receptor."
+      },
+      {
+        "title": "Potencia dinámica CMOS",
+        "expr": "P_din = C_L · V_DD² · f",
+        "desc": "Reducir V_DD de 5 V a 3.3 V disminuye notablemente el consumo dinámico."
+      }
+    ],
+    "tables": [
+      {
+        "title": "Parámetros típicos de familias lógicas de referencia",
+        "subtitle": "Valores nominales empleados en diseño digital y tarjetas FPGA modernas (ej. Digilent Nexys 3 con LVCMOS33).",
+        "headers": [
+          "Familia",
+          "V_CC / V_DD",
+          "V_OL(max)",
+          "V_IL(max)",
+          "V_IH(min)",
+          "V_OH(min)",
+          "NM_L / NM_H"
+        ],
+        "rows": [
+          ["TTL 74LS", "5.0 V", "0.40 V", "0.80 V", "2.00 V", "2.70 V", "0.40 V / 0.70 V"],
+          ["CMOS 74HC", "5.0 V", "0.10 V", "1.50 V", "3.50 V", "4.90 V", "1.40 V / 1.40 V"],
+          ["LVCMOS 3.3V", "3.3 V", "0.40 V", "0.80 V", "2.00 V", "2.90 V", "0.40 V / 0.90 V"]
+        ]
+      }
+    ],
+    "callouts": [
+      {
+        "kind": "danger",
+        "html": "<strong>Compatibilidad eléctrica <code>Driver → Receptor</code> y protección de pines FPGA:</strong><br/>• <strong>LVCMOS 3.3 V → TTL 5 V:</strong> compatible en voltaje (<code>V_OH = 2.9 V ≥ V_IH = 2.0 V</code>, margen <code>+0.9 V</code>).<br/>• <strong>LVCMOS 3.3 V → CMOS 74HC 5 V:</strong> <strong>incompatible directamente</strong> (<code>V_OH = 2.9 V &lt; V_IH = 3.5 V</code>; cae en zona indeterminada; usa 74HCT o conversor de nivel).<br/>• <strong>TTL/CMOS 5 V → LVCMOS 3.3 V (FPGA):</strong> <strong>¡riesgo de dañar el pin de 3.3 V!</strong> Aplicar 5 V a una entrada de 3.3 V no tolerante a 5 V polariza en exceso los diodos de protección ESD; utiliza siempre un <em>level shifter</em> o divisor resistivo."
+      }
+    ],
+    "nextStep": {
+      "tab": "simula",
+      "text": "Desliza el voltaje de entrada Vin y prueba combinaciones Driver → Receptor en la estación Simula para inspeccionar zonas prohibidas, márgenes de ruido y alertas de sobrevoltaje."
+    }
+  },
+  "evalua": [
+    {
+      "id": "u2t2-q1-nm",
+      "pregunta": "Para la familia TTL 74LS (VOH = 2.7 V, VOL = 0.4 V, VIH = 2.0 V, VIL = 0.8 V), ¿cuáles son los márgenes de ruido NM_H y NM_L?",
+      "opciones": [
+        "NM_H = 0.7 V y NM_L = 0.4 V",
+        "NM_H = 1.4 V y NM_L = 1.4 V",
+        "NM_H = 2.3 V y NM_L = 1.2 V",
+        "NM_H = 0.4 V y NM_L = 0.7 V"
+      ],
+      "correcta": 0,
+      "explicacion": "NM_H = VOH - VIH = 2.7 V - 2.0 V = 0.7 V; NM_L = VIL - VOL = 0.8 V - 0.4 V = 0.4 V."
+    },
+    {
+      "id": "u2t2-q2-forbidden",
+      "pregunta": "Si aplicas un voltaje estable de Vin = 2.4 V a la entrada de una compuerta CMOS 74HC alimentada a 5 V (VIL = 1.5 V, VIH = 3.5 V), ¿cómo se interpreta esa señal?",
+      "opciones": [
+        "Como 0 lógico seguro.",
+        "Como 1 lógico seguro.",
+        "Cae dentro de la zona prohibida (indeterminada), pudiendo provocar lecturas erráticas y consumo excesivo.",
+        "Activa automáticamente la salida en alta impedancia Z."
+      ],
+      "correcta": 2,
+      "explicacion": "Como 1.5 V < 2.4 V < 3.5 V, el voltaje se encuentra en la zona indeterminada entre VIL(max) y VIH(min), donde ambos transistores CMOS conducen parcialmente y el nivel lógico no está garantizado."
+    },
+    {
+      "id": "u2t2-q3-compat",
+      "pregunta": "¿Por qué NO se debe conectar directamente la salida de una compuerta CMOS 74HC de 5 V hacia la entrada de una FPGA configurada en LVCMOS 3.3 V?",
+      "opciones": [
+        "Porque 5 V es menor que VIH de LVCMOS 3.3 V.",
+        "Porque el voltaje de salida de 5 V excede el límite máximo absoluto de un pin de 3.3 V y puede dañar físicamente la FPGA si no hay adaptador de nivel.",
+        "Porque LVCMOS 3.3 V únicamente funciona con corriente alterna.",
+        "Porque el margen de ruido NM_H sería demasiado grande."
+      ],
+      "correcta": 1,
+      "explicacion": "Conectar un driver de 5 V directamente a un receptor de 3.3 V no tolerante a 5 V somete el pin a sobrevoltaje y puede destruir la etapa de entrada; se requiere un traductor de niveles (level shifter)."
+    }
+  ]
+}

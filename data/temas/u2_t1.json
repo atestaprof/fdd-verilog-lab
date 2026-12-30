@@ -1,0 +1,106 @@
+{
+  "slug": "2-1-escala-integracion",
+  "unitId": 2,
+  "unitRoman": "II",
+  "codigo": "2.1",
+  "titulo": "Escala de Integración de los Circuitos Integrados (CI)",
+  "subtitulo": "Clasifica los circuitos integrados digitales desde SSI hasta ULSI según su densidad de compuertas y comprende cuándo migrar de lógica discreta a dispositivos reconfigurables.",
+  "badge": "Unidad II · Subtema 2.1",
+  "simulatorId": "integration",
+  "prevRoute": null,
+  "nextRoute": {
+    "label": "2.2 Familias Lógicas",
+    "href": "#tema/2-2-familias-logicas"
+  },
+  "aprende": {
+    "eyebrow": "Aprende · Evolución y densidad de integración",
+    "heading": "De compuertas discretas (SSI) a FPGAs y SoCs modernos (VLSI / ULSI)",
+    "lead": "La escala de integración clasifica los circuitos integrados digitales según la cantidad aproximada de compuertas lógicas o transistores contenidos en una sola pastilla de silicio. Conforme creció la densidad (Ley de Moore), disminuyeron el costo por función, el área en PCB y el consumo por compuerta.",
+    "concepts": [
+      {
+        "title": "SSI (Small Scale Integration · < 12 compuertas)",
+        "text": "Agrupa compuertas lógicas básicas y flip-flops individuales en cápsulas clásicas de 14 o 16 pines (por ejemplo, 74LS00 con cuatro compuertas NAND, 74LS04, 74LS74)."
+      },
+      {
+        "title": "MSI (Medium Scale Integration · 12 a 100 compuertas)",
+        "text": "Integra bloques combinacionales y secuenciales completos: sumadores de 4 bits (74LS83), multiplexores (74HC151), decodificadores (74LS138), comparadores (74LS85) y contadores."
+      },
+      {
+        "title": "LSI (Large Scale Integration · 100 a 10 000 compuertas)",
+        "text": "Permitió fabricar las primeras memorias RAM/ROM de varios kilobits, calculadoras electrónicas, periféricos programables y microprocesadores clásicos de 8 bits (8080, Z80, 6502)."
+      },
+      {
+        "title": "VLSI y ULSI (10 000 a millones/miles de millones)",
+        "text": "VLSI abarca microcontroladores de 16/32 bits, DSPs, CPLDs y FPGAs de gama media; ULSI supera el millón de compuertas/transistores e incluye procesadores multinúcleo, GPUs, SoCs y FPGAs de alta densidad modernos."
+      }
+    ],
+    "tables": [
+      {
+        "title": "Resumen comparativo de escalas de integración",
+        "subtitle": "Rangos históricos de referencia en ingeniería digital (número de compuertas lógicas equivalentes por encapsulado).",
+        "headers": [
+          "Escala",
+          "Década de auge",
+          "Compuertas aprox.",
+          "Ejemplos representativos",
+          "Impacto en diseño"
+        ],
+        "rows": [
+          ["SSI", "1960s", "1 – 12", "74LS00 (4×NAND), 74LS04, 74LS32", "Alta cantidad de chips y cableado en protoboard"],
+          ["MSI", "Finales 1960s – 1970s", "12 – 100", "74HC151 (MUX 8:1), 74LS83, 74LS85, 74LS138", "Diseño modular con bloques funcionales estándar"],
+          ["LSI", "1970s", "100 – 10 000", "Memorias RAM/ROM, ALU, CPU 8 bits (Z80, 8085)", "Sistemas digitales completos en pocas pastillas"],
+          ["VLSI", "1980s – 1990s", "10 000 – 1 000 000", "Microcontroladores 32 bits, CPLDs, FPGAs Spartan", "Diseño descrito en HDL (Verilog / VHDL)"],
+          ["ULSI", "1990s – Actualidad", "> 1 000 000", "FPGAs modernos, SoCs ARM, CPUs/GPUs multinúcleo", "Millones de LUTs y núcleos integrados en un solo chip"]
+        ]
+      }
+    ],
+    "callouts": [
+      {
+        "kind": "info",
+        "html": "<strong>¿Cuándo migrar de SSI/MSI a un PLD o FPGA?</strong> Cuando un diseño supera 4–6 circuitos integrados discretos o requiere cambios frecuentes de especificación, describir el hardware en <strong>Verilog HDL</strong> e implementarlo en un PLD/FPGA reduce drásticamente el cableado, las fallas físicas y el tiempo de prototipado."
+      }
+    ],
+    "nextStep": {
+      "tab": "simula",
+      "text": "Explora la línea de tiempo interactiva y la gráfica SVG de densidad en la estación Simula filtrando por tecnología y aplicación."
+    }
+  },
+  "evalua": [
+    {
+      "id": "u2t1-q1-msi",
+      "pregunta": "Un multiplexor 8:1 como el circuito integrado 74HC151 o un sumador de 4 bits (74LS83) contienen entre 12 y 100 compuertas equivalentes. ¿A qué escala de integración pertenecen?",
+      "opciones": [
+        "SSI (Small Scale Integration)",
+        "MSI (Medium Scale Integration)",
+        "LSI (Large Scale Integration)",
+        "ULSI (Ultra Large Scale Integration)"
+      ],
+      "correcta": 1,
+      "explicacion": "Los bloques funcionales estándar como multiplexores, decodificadores, comparadores y sumadores de 4 bits (12 a 100 compuertas) corresponden exactamente a la escala MSI."
+    },
+    {
+      "id": "u2t1-q2-ssi-vs-fpga",
+      "pregunta": "¿Cuál de las siguientes parejas asocia correctamente el componente con su escala de integración?",
+      "opciones": [
+        "74LS00 (cuatro compuertas NAND) → VLSI; FPGA moderna → SSI",
+        "74LS00 (cuatro compuertas NAND) → SSI; FPGA moderna de alta densidad → VLSI / ULSI",
+        "Microprocesador de 8 bits → SSI; Decodificador 3:8 → ULSI",
+        "Compuerta NOT discreta → LSI; SoC multinúcleo → MSI"
+      ],
+      "correcta": 1,
+      "explicacion": "El 74LS00 integra apenas 4 compuertas NAND (SSI), mientras que una FPGA moderna integra cientos de miles o millones de compuertas equivalentes y LUTs (VLSI / ULSI)."
+    },
+    {
+      "id": "u2t1-q3-migration",
+      "pregunta": "¿Cuál es la principal ventaja práctica de migrar un circuito digital mediano (p. ej. sumador + convertidor + display) de varios CI SSI/MSI a un único dispositivo reconfigurable (PLD/FPGA)?",
+      "opciones": [
+        "Aumenta el número de cables físicos y encapsulados necesarios en la tarjeta.",
+        "Reduce encapsulados, interconexiones y consumo, y permite modificar la arquitectura reescribiendo código HDL sin cambiar el cableado físico.",
+        "Elimina la necesidad de usar señales binarias 0 y 1.",
+        "Impide simular el circuito antes de probarlo."
+      ],
+      "correcta": 1,
+      "explicacion": "Integrar el sistema en un PLD/FPGA minimiza encapsulados y fallos de interconexión física, además de permitir verificar por simulación y reconfigurar el diseño mediante Verilog."
+    }
+  ]
+}

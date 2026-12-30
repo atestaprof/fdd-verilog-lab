@@ -52,45 +52,43 @@ export const UNITS = [
     subtemas: [
       {
         codigo: '2.1',
+        slug: '2-1-escala-integracion',
         titulo: 'Escala de Integración de los Circuitos Integrados (CI)',
-        simulador: 'Comparador visual SSI / MSI / LSI / VLSI / FPGA',
-        disponible: false,
+        simulador: 'Línea de tiempo interactiva y gráfica SVG logarítmica SSI → ULSI',
+        disponible: true,
+        route: '#tema/2-1-escala-integracion',
+        dataFile: './data/temas/u2_t1.json',
+        quizCount: 3,
       },
       {
         codigo: '2.2',
+        slug: '2-2-familias-logicas',
         titulo: 'Características de las Familias Lógicas',
-        simulador: 'Márgenes de ruido TTL/CMOS y compatibilidad eléctrica',
-        disponible: false,
+        simulador: 'Niveles TTL/CMOS/LVCMOS, slider Vin, márgenes de ruido y Driver → Receptor',
+        disponible: true,
+        route: '#tema/2-2-familias-logicas',
+        dataFile: './data/temas/u2_t2.json',
+        quizCount: 3,
       },
       {
         codigo: '2.3',
+        slug: '2-3-pld',
         titulo: 'Dispositivos Lógicos Programables (PLD)',
-        simulador: 'Matriz programable PAL/PLA y LUT interactiva',
-        disponible: false,
+        simulador: 'Matriz programable interactiva PROM / PAL / PLA y flujo FPGA',
+        disponible: true,
+        route: '#tema/2-3-pld',
+        dataFile: './data/temas/u2_t3.json',
+        quizCount: 3,
       },
       {
         codigo: '2.4',
-        titulo: 'Lenguajes de Descripción de Hardware (HDL)',
-        simulador: 'Evaluador de lógica de 4 valores (0, 1, x, z) y operadores Verilog',
-        disponible: false,
-      },
-      {
-        codigo: '2.4.1',
-        titulo: 'Estructura de un programa en HDL',
-        simulador: 'Constructor interactivo de módulos e instanciaciones ANSI',
-        disponible: false,
-      },
-      {
-        codigo: '2.4.2',
-        titulo: 'Estilos de programación (estructural, dataflow, conductual)',
-        simulador: 'Vista comparativa en 3 columnas del mismo circuito',
-        disponible: false,
-      },
-      {
-        codigo: '2.4.3',
-        titulo: 'Sentencias concurrentes y secuenciales',
-        simulador: 'Cronograma comparativo entre asignación = y <=',
-        disponible: false,
+        slug: '2-4-hdl-verilog',
+        titulo: 'Lenguajes HDL (2.4.1 Estructura, 2.4.2 Estilos y 2.4.3 Concurrencia)',
+        simulador: 'Comparador interactivo Estructural / Dataflow / Conductual (Práctica 2)',
+        disponible: true,
+        route: '#tema/2-4-hdl-verilog',
+        dataFile: './data/temas/u2_t4.json',
+        quizCount: 4,
       },
     ],
   },
@@ -217,8 +215,9 @@ export const PRACTICAS = [
     numero: 2,
     titulo: 'Compuertas Lógicas básicas en PLD',
     unidades: 'U. I, II',
-    estacion: 'Tabla de verdad, matriz PLD/LUT y flujo básico de módulo Verilog (Temas 1.2, 2.3, 2.4).',
-    disponible: false,
+    estacion: 'Matriz PROM/PAL/PLA y compuertas básicas en los 3 estilos de Verilog-2001 (Temas 2.3 y 2.4).',
+    disponible: true,
+    route: '#tema/2-4-hdl-verilog',
   },
   {
     numero: 3,
@@ -296,6 +295,10 @@ export function getTopicMetaBySlug(slug) {
 
 export function getRouteForGlossaryTopic(temaRelacionado) {
   const text = String(temaRelacionado || '');
+  if (text.startsWith('2.1')) return '#tema/2-1-escala-integracion';
+  if (text.startsWith('2.2')) return '#tema/2-2-familias-logicas';
+  if (text.startsWith('2.3')) return '#tema/2-3-pld';
+  if (text.startsWith('2.4')) return '#tema/2-4-hdl-verilog';
   if (text.startsWith('3.1')) return '#tema/3-1-sumador-restador';
   if (text.startsWith('3.2')) return '#tema/3-2-convertidor-codigo';
   if (text.startsWith('3.3')) return '#tema/3-3-comparador-magnitud';

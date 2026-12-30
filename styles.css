@@ -2060,6 +2060,100 @@ pre code {
   gap: 6px;
 }
 
+/* ==========================================================================
+   Componentes adicionales Fase 6: Escalas CI y Matriz de fusibles PLD
+   ========================================================================== */
+
+.scale-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scale-card-btn {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--navy-900);
+  font-family: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.scale-card-btn:hover {
+  border-color: var(--aprende);
+  background: var(--aprende-soft);
+}
+
+.scale-card-btn.active {
+  border-color: var(--navy-900);
+  background: #eff6ff;
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.16);
+}
+
+.pld-matrix th,
+.pld-matrix td {
+  text-align: center;
+  padding: 7px 6px;
+}
+
+.pld-matrix td:first-child,
+.pld-matrix th:first-child {
+  text-align: left;
+}
+
+.fuse-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: #94a3b8;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fuse-btn:hover {
+  border-color: var(--navy-900);
+}
+
+.fuse-btn.is-on {
+  background: var(--navy-900);
+  border-color: var(--navy-900);
+  color: #fbbf24;
+}
+
+.fuse-fixed {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: #94a3b8;
+  background: #f1f5f9;
+}
+
+.fuse-fixed.is-on {
+  color: #059669;
+  background: var(--success-soft);
+  font-weight: 800;
+}
+
 .practice-card {
   background: var(--bg-surface);
   border: 1px solid var(--border);

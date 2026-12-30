@@ -1,0 +1,109 @@
+{
+  "slug": "2-3-pld",
+  "unitId": 2,
+  "unitRoman": "II",
+  "codigo": "2.3",
+  "titulo": "Dispositivos Lógicos Programables (PLD)",
+  "subtitulo": "Contrasta las matrices AND/OR de PROM, PAL y PLA frente a las arquitecturas modernas de CPLD y FPGA basadas en LUTs y flujo de diseño RTL.",
+  "badge": "Unidad II · Subtema 2.3",
+  "simulatorId": "pld",
+  "prevRoute": {
+    "label": "2.2 Familias Lógicas",
+    "href": "#tema/2-2-familias-logicas"
+  },
+  "nextRoute": {
+    "label": "2.4 Lenguajes HDL (Verilog)",
+    "href": "#tema/2-4-hdl-verilog"
+  },
+  "aprende": {
+    "eyebrow": "Aprende · De PROM/PAL/PLA a CPLD y FPGA",
+    "heading": "Arquitectura interna de los PLD y flujo de diseño en FPGA",
+    "lead": "Un Dispositivo Lógico Programable (PLD) permite configurar funciones combinacionales y secuenciales sin fabricar un chip a la medida (ASIC). Las arquitecturas clásicas (PROM, PAL y PLA) sintetizan funciones en Suma de Productos (SOP) variando qué planos AND/OR son programables, mientras que las FPGAs modernas utilizan matrices de bloques LUT y Flip-Flops.",
+    "concepts": [
+      {
+        "title": "PROM (Plano AND fijo · Plano OR programable)",
+        "text": "Su arreglo AND es un decodificador fijo que genera todos los 2^n minitérminos posibles; el diseñador solo programa qué minitérminos se suman en el plano OR. Ideal como memoria o tabla de búsqueda (base conceptual de una LUT)."
+      },
+      {
+        "title": "PAL (Plano AND programable · Plano OR fijo)",
+        "text": "El diseñador programa libremente los términos producto en el plano AND, pero cada compuerta OR recibe un subconjunto fijo y dedicado de productos. Es más rápida y económica que la PLA."
+      },
+      {
+        "title": "PLA (Plano AND programable · Plano OR programable)",
+        "text": "Ofrece máxima flexibilidad: ambos planos son programables, permitiendo compartir términos producto entre múltiples salidas a cambio de mayor área y retardo interno."
+      },
+      {
+        "title": "CPLD y FPGA (CLB, LUTs y flujo RTL → Bitstream)",
+        "text": "Los CPLDs integran bloques tipo PAL/GAL con memoria no volátil Flash. Las FPGAs reemplazan planos AND/OR por miles de bloques lógicos configurables (LUTs + Flip-Flops + BRAM + DSP) interconectados mediante SRAM (volátil), programados con el flujo: RTL (Verilog) → Simulación → Síntesis → Implementación (Place & Route) → Bitstream."
+      }
+    ],
+    "tables": [
+      {
+        "title": "Comparativa de arquitecturas de Dispositivos Lógicos Programables",
+        "subtitle": "Diferencia clave en flexibilidad de planos AND/OR, volatilidad y capacidad lógica.",
+        "headers": [
+          "Dispositivo",
+          "Plano AND",
+          "Plano OR",
+          "Volatilidad típica",
+          "Uso característico"
+        ],
+        "rows": [
+          ["PROM", "Fijo (decodificador de minitérminos)", "Programable", "No volátil", "Tablas de verdad fijas, memoria de código"],
+          ["PAL / GAL", "Programable", "Fijo (dedicado por salida)", "Fusible / EEPROM", "Lógica combinacional/secuencial pequeña y rápida"],
+          ["PLA", "Programable", "Programable (productos compartibles)", "Fusible / EEPROM", "Funciones multisalida con términos comunes"],
+          ["CPLD", "Bloques tipo PAL/PLA", "Matriz de interconexión", "No volátil (Flash)", "Control inmediato al encendido, glue-logic"],
+          ["FPGA", "LUTs (Tablas de búsqueda SRAM)", "Ruteo programable + Flip-Flops", "Volátil (SRAM + Flash ext.)", "Sistemas complejos, procesadores, DSP, visión"]
+        ]
+      }
+    ],
+    "callouts": [
+      {
+        "kind": "info",
+        "html": "<strong>Flujo estándar de implementación en FPGA:</strong> <code>1. Especificación</code> → <code>2. Descripción RTL (Verilog)</code> → <code>3. Simulación funcional (iverilog/vvp)</code> → <code>4. Síntesis lógica (Yosys/Vivado/ISE)</code> → <code>5. Place &amp; Route + pines (.ucf/.xdc)</code> → <code>6. Generación de Bitstream (.bit)</code>."
+      }
+    ],
+    "nextStep": {
+      "tab": "simula",
+      "text": "Alterna entre PROM, PAL y PLA en la matriz interactiva de Simula, programa fusibles para sintetizar funciones booleanas y verifica su tabla de verdad en vivo."
+    }
+  },
+  "evalua": [
+    {
+      "id": "u2t3-q1-pal-vs-pla",
+      "pregunta": "¿Cuál es la diferencia arquitectónica exacta entre una PROM, una PAL y una PLA?",
+      "opciones": [
+        "PROM: AND fijo, OR programable; PAL: AND programable, OR fijo; PLA: AND y OR ambos programables.",
+        "PROM: ambos fijos; PAL: AND fijo, OR programable; PLA: solo OR programable.",
+        "PROM y PAL son idénticas; únicamente la PLA utiliza compuertas AND.",
+        "PAL y PLA utilizan exclusivamente tablas LUT de SRAM."
+      ],
+      "correcta": 0,
+      "explicacion": "PROM fija el plano AND como decodificador completo de minitérminos (OR programable); PAL programa el plano AND con OR fijo por salida; PLA permite programar ambos planos."
+    },
+    {
+      "id": "u2t3-q2-fpga-lut",
+      "pregunta": "¿Qué bloque elemental utiliza internamente una FPGA moderna (como Spartan-6 o Artix-7) para implementar funciones combinacionales arbitrarias de k entradas?",
+      "opciones": [
+        "Fusibles metálicos de un solo uso",
+        "Tablas de búsqueda (LUT, Look-Up Table) basadas en celdas de memoria SRAM dentro de los bloques CLB",
+        "Temporizadores analógicos 555 en cascada",
+        "Relés electromecánicos"
+      ],
+      "correcta": 1,
+      "explicacion": "Una LUT de k entradas almacena los 2^k bits de la tabla de verdad de la función en SRAM y selecciona la salida mediante un árbol de multiplexores (relacionado con el Teorema de Shannon)."
+    },
+    {
+      "id": "u2t3-q3-flow",
+      "pregunta": "¿Cuál es el orden correcto de etapas en el flujo de diseño digital moderno sobre FPGA?",
+      "opciones": [
+        "Bitstream → Síntesis → Código RTL → Simulación",
+        "Descripción RTL (Verilog) → Simulación funcional → Síntesis → Implementación (Place & Route) → Bitstream",
+        "Place & Route → Descripción RTL → Bitstream → Síntesis",
+        "Compilación en C → Ensamblador → Plano AND fijo"
+      ],
+      "correcta": 1,
+      "explicacion": "Primero se describe y simula el circuito en RTL (Verilog) para validar su lógica, después se sintetiza a compuertas/LUTs, se realiza el mapeo y ruteo (Place & Route) con restricciones de pines y finalmente se genera el archivo bitstream."
+    }
+  ]
+}

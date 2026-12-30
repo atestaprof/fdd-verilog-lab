@@ -1,0 +1,150 @@
+{
+  "slug": "2-4-hdl-verilog",
+  "unitId": 2,
+  "unitRoman": "II",
+  "codigo": "2.4",
+  "titulo": "Lenguajes de Descripción de Hardware (HDL): estructura, estilos y sentencias",
+  "subtitulo": "Domina los subtemas 2.4.1 (estructura de un módulo), 2.4.2 (estilos estructural, dataflow y conductual) y 2.4.3 (concurrencia vs. sentencias secuenciales) en Verilog-2001.",
+  "badge": "Unidad II · Subtemas 2.4.1 – 2.4.3",
+  "simulatorId": "hdlstyles",
+  "prevRoute": {
+    "label": "2.3 Dispositivos PLD / FPGA",
+    "href": "#tema/2-3-pld"
+  },
+  "nextRoute": null,
+  "aprende": {
+    "eyebrow": "Aprende · Verilog-2001 (Estructura, Estilos y Concurrencia)",
+    "heading": "Anatomía de un módulo Verilog, tres estilos de modelado y concurrencia de hardware",
+    "lead": "A diferencia de un lenguaje de software secuencial (como C o Python), Verilog HDL describe hardware real que opera en paralelo. Un mismo circuito —como las compuertas básicas de la Práctica 2— puede modelarse en estilo estructural, flujo de datos (dataflow) o conductual, sintetizando exactamente la misma tabla de verdad.",
+    "concepts": [
+      {
+        "title": "2.4.1 · Estructura de un módulo ANSI y wire vs. reg",
+        "text": "Todo diseño inicia con module nombre (puertos); y cierra con endmodule. Los puertos tipo wire representan cables físicos impulsados por assign o primitivas; los tipo reg representan variables asignadas dentro de bloques procedurales always (que sintetizan lógica combinacional en always @(*) o Flip-Flops en always @(posedge clk))."
+      },
+      {
+        "title": "2.4.2 · Los tres estilos de modelado en Verilog",
+        "text": "Estructural: conecta primitivas (and, or, xor) o submódulos. Flujo de datos (Dataflow): emplea asignaciones continuas assign con operadores booleanos (&, |, ^, ~). Conductual (Behavioral): describe la lógica con if-else o case dentro de always @(*)."
+      },
+      {
+        "title": "2.4.3 · Sentencias concurrentes vs. secuenciales",
+        "text": "Fuera de always, las sentencias (assign, instanciaciones y distintos bloques always entre sí) son concurrentes: el orden textual no altera el circuito. Dentro de always, las sentencias son secuenciales y se evalúan de arriba hacia abajo; para evitar latches en combinacional, inicializa salidas por defecto antes de if/case."
+      },
+      {
+        "title": "Lógica de 4 valores y sintetizable vs. simulación",
+        "text": "Verilog maneja 4 estados: 0, 1, x (desconocido) y z (alta impedancia). El RTL sintetizable se transforma en compuertas/FF reales; el testbench (initial, #retardos, $display, $finish) solo corre en el simulador (iverilog/vvp)."
+      }
+    ],
+    "tables": [
+      {
+        "title": "2.4.3 · Diferencia clave entre assign, always @(*) y always @(posedge clk)",
+        "subtitle": "Referencia rápida para elegir la construcción sintetizable correcta y evitar latches accidentales o condiciones de carrera.",
+        "headers": [
+          "Construcción Verilog",
+          "Tipo de ejecución",
+          "Hardware sintetizado",
+          "Operador recomendado",
+          "Regla esencial"
+        ],
+        "rows": [
+          [
+            "assign y = ...;",
+            "Concurrente (flujo de datos)",
+            "Lógica combinacional (sin memoria)",
+            "=",
+            "El lado izquierdo debe ser wire; se reevalúa al cambiar cualquier entrada"
+          ],
+          [
+            "always @(*) begin ... end",
+            "Procedural combinacional",
+            "Lógica combinacional (sin memoria)",
+            "= (bloqueante)",
+            "Inicializar salidas por defecto antes de if/case e incluir default: para garantizar cero latches"
+          ],
+          [
+            "always @(posedge clk ...)",
+            "Procedural síncrono (por flanco)",
+            "Flip-Flops / registros (con memoria)",
+            "<= (no bloqueante)",
+            "Definir reset explícito; ver implementación detallada en Tema 4.4 / 4.5"
+          ]
+        ]
+      }
+    ],
+    "codeBlocks": [
+      {
+        "title": "Compuertas básicas en los 3 estilos HDL + selector sin latches (hdl/u2/gates_styles_u2.v)",
+        "desc": "Implementación completa de la Práctica 2 bajo estándar Verilog-2001 con puertos ANSI e inicialización por defecto + default: en always @(*).",
+        "filename": "gates_styles_u2.v",
+        "code": "`timescale 1ns/1ps\n\n// ============================================================================\n// Practica 2 / Subtema 2.4: Compuertas logicas basicas en los 3 estilos HDL\n// ============================================================================\n\n// 1. Estilo ESTRUCTURAL: instanciacion directa de primitivas logicas\nmodule gates_structural (\n    input  wire a,\n    input  wire b,\n    output wire y_and,\n    output wire y_or,\n    output wire y_nand,\n    output wire y_nor,\n    output wire y_xor,\n    output wire y_xnor\n);\n    and  u_and  (y_and,  a, b);\n    or   u_or   (y_or,   a, b);\n    nand u_nand (y_nand, a, b);\n    nor  u_nor  (y_nor,  a, b);\n    xor  u_xor  (y_xor,  a, b);\n    xnor u_xnor (y_xnor, a, b);\nendmodule\n\n// 2. Estilo FLUJO DE DATOS (Dataflow): asignaciones continuas concurrentes\nmodule gates_dataflow (\n    input  wire a,\n    input  wire b,\n    output wire y_and,\n    output wire y_or,\n    output wire y_nand,\n    output wire y_nor,\n    output wire y_xor,\n    output wire y_xnor\n);\n    assign y_and  = a & b;\n    assign y_or   = a | b;\n    assign y_nand = ~(a & b);\n    assign y_nor  = ~(a | b);\n    assign y_xor  = a ^ b;\n    assign y_xnor = ~(a ^ b);\nendmodule\n\n// 3. Estilo CONDUCTUAL (Behavioral): bloque procedural combinacional sin latches\nmodule gates_behavioral (\n    input  wire a,\n    input  wire b,\n    output reg  y_and,\n    output reg  y_or,\n    output reg  y_nand,\n    output reg  y_nor,\n    output reg  y_xor,\n    output reg  y_xnor\n);\n    always @(*) begin\n        // Valores por defecto al inicio del bloque (cero latches)\n        y_and  = 1'b0;\n        y_or   = 1'b0;\n        y_nand = 1'b1;\n        y_nor  = 1'b1;\n        y_xor  = 1'b0;\n        y_xnor = 1'b1;\n\n        y_and  = a & b;\n        y_or   = a | b;\n        y_nand = ~(a & b);\n        y_nor  = ~(a | b);\n        y_xor  = a ^ b;\n        y_xnor = ~(a ^ b);\n    end\nendmodule\n\n// Selector conductual de compuerta (ilustra case completo con default sin latches)\nmodule gate_mux_behavioral (\n    input  wire [2:0] op,\n    input  wire       a,\n    input  wire       b,\n    output reg        y\n);\n    always @(*) begin\n        // Inicializacion por defecto antes del case (garantiza cero latches)\n        y = 1'b0;\n        case (op)\n            3'd0:    y = a & b;     // AND\n            3'd1:    y = a | b;     // OR\n            3'd2:    y = ~(a & b);  // NAND\n            3'd3:    y = ~(a | b);  // NOR\n            3'd4:    y = a ^ b;     // XOR\n            3'd5:    y = ~(a ^ b);  // XNOR\n            default: y = 1'b0;      // Codigos no usados (6, 7)\n        endcase\n    end\nendmodule",
+        "collapsible": false
+      },
+      {
+        "title": "Testbench exhaustivo de equivalencia entre los 3 estilos (hdl/u2/tb_gates_styles_u2.v)",
+        "desc": "Compila y comprueba la equivalencia bit a bit con: iverilog -g2001 -Wall -o /tmp/sim_u2.vvp hdl/u2/gates_styles_u2.v hdl/u2/tb_gates_styles_u2.v && vvp /tmp/sim_u2.vvp",
+        "filename": "tb_gates_styles_u2.v",
+        "code": "`timescale 1ns/1ps\n\nmodule tb_gates_styles_u2;\n    reg        a;\n    reg        b;\n    reg  [2:0] op;\n\n    wire [5:0] y_str;\n    wire [5:0] y_df;\n    wire [5:0] y_beh;\n    wire       y_mux;\n\n    integer i, j;\n    integer errors;\n    reg [5:0] exp_vec;\n    reg       exp_mux;\n\n    // Instanciacion por nombre de los 3 estilos para comprobar equivalencia exacta\n    gates_structural u_str (\n        .a(a), .b(b),\n        .y_and(y_str[0]), .y_or(y_str[1]), .y_nand(y_str[2]),\n        .y_nor(y_str[3]), .y_xor(y_str[4]), .y_xnor(y_str[5])\n    );\n\n    gates_dataflow u_df (\n        .a(a), .b(b),\n        .y_and(y_df[0]), .y_or(y_df[1]), .y_nand(y_df[2]),\n        .y_nor(y_df[3]), .y_xor(y_df[4]), .y_xnor(y_df[5])\n    );\n\n    gates_behavioral u_beh (\n        .a(a), .b(b),\n        .y_and(y_beh[0]), .y_or(y_beh[1]), .y_nand(y_beh[2]),\n        .y_nor(y_beh[3]), .y_xor(y_beh[4]), .y_xnor(y_beh[5])\n    );\n\n    gate_mux_behavioral u_mux (\n        .op(op), .a(a), .b(b), .y(y_mux)\n    );\n\n    initial begin\n        errors = 0;\n        op = 3'd0;\n\n        // 1. Verificar equivalencia exacta entre Estructural, Dataflow y Conductual\n        for (i = 0; i < 4; i = i + 1) begin\n            {a, b} = i[1:0];\n            #1;\n            exp_vec = {~(a ^ b), (a ^ b), ~(a | b), ~(a & b), (a | b), (a & b)};\n\n            if (y_str !== exp_vec || y_df !== exp_vec || y_beh !== exp_vec) begin\n                $display(\"ERROR [a=%b b=%b]: str=%b df=%b beh=%b exp=%b\",\n                         a, b, y_str, y_df, y_beh, exp_vec);\n                errors = errors + 1;\n            end\n\n            // 2. Verificar las 8 operaciones del selector conductual (incluyendo default)\n            for (j = 0; j < 8; j = j + 1) begin\n                op = j[2:0];\n                #1;\n                if (j < 6)\n                    exp_mux = exp_vec[j];\n                else\n                    exp_mux = 1'b0;\n\n                if (y_mux !== exp_mux) begin\n                    $display(\"ERROR MUX [op=%0d a=%b b=%b]: obtuvo %b, esperaba %b\",\n                             op, a, b, y_mux, exp_mux);\n                    errors = errors + 1;\n                end\n            end\n        end\n\n        if (errors == 0)\n            $display(\"PASS: Todas las pruebas de gates_styles_u2 aprobadas (0 errores).\");\n        else\n            $display(\"FAIL: Se detectaron %0d errores en gates_styles_u2.\", errors);\n\n        $finish;\n    end\nendmodule",
+        "collapsible": true
+      }
+    ],
+    "callouts": [
+      {
+        "kind": "info",
+        "html": "<strong>Puente hacia circuitos secuenciales:</strong> mientras <code>assign</code> y <code>always @(*)</code> modelan hardware combinacional sin memoria (Unidad III), cuando necesites almacenar estado sincronizado por flanco de reloj usarás <code>always @(posedge clk)</code> con <code>&lt;=</code>. Puedes explorarlo directamente en el <a href=\"#tema/4-4-dff\"><strong>Tema 4.4 / 4.5 · Flip-Flop D con reset asíncrono →</strong></a>."
+      }
+    ],
+    "nextStep": {
+      "tab": "simula",
+      "text": "Alterna entre Estructural, Dataflow y Conductual en la estación Simula, selecciona cualquier compuerta (AND..XNOR) y observa cómo los tres estilos producen idéntica tabla de verdad."
+    }
+  },
+  "evalua": [
+    {
+      "id": "u2t4-q1-wire-reg",
+      "pregunta": "En Verilog-2001, ¿qué tipo de dato debe tener una salida que recibe su valor dentro de un bloque always @(*) y qué tipo debe tener si se asigna con assign?",
+      "opciones": [
+        "wire dentro de always y reg con assign.",
+        "reg dentro de always y wire con assign.",
+        "Ambos deben ser integer obligatoriamente.",
+        "reg significa siempre Flip-Flop físico aunque esté dentro de always @(*)."
+      ],
+      "correcta": 1,
+      "explicacion": "En Verilog-2001, toda señal asignada en un bloque procedural (always/initial) se declara como reg (y en always @(*) sintetiza compuertas combinacionales, no necesariamente un registro), mientras que assign impulsa señales tipo wire."
+    },
+    {
+      "id": "u2t4-q2-concurrency",
+      "pregunta": "Si en un módulo Verilog intercambias el orden textual de dos sentencias assign independientes (assign y1 = a & b; y assign y2 = a | b;), ¿qué ocurre con el hardware sintetizado?",
+      "opciones": [
+        "y2 se calcula después que y1 introduciendo un ciclo de reloj de retardo.",
+        "El hardware sintetizado es idéntico, porque las sentencias assign son concurrentes y representan compuertas operando en paralelo.",
+        "El compilador marca error de sintaxis por orden incorrecto.",
+        "Se infiere un latch en y1."
+      ],
+      "correcta": 1,
+      "explicacion": "Las sentencias assign fuera de bloques always son concurrentes: modelan circuitos físicos que operan simultáneamente sin importar en qué orden aparezcan en el archivo."
+    },
+    {
+      "id": "u2t4-q3-styles",
+      "pregunta": "¿Cuál fragmento Verilog corresponde al estilo de modelado ESTRUCTURAL para una compuerta XOR de dos entradas?",
+      "opciones": [
+        "assign y = a ^ b;",
+        "xor u_xor (y, a, b);",
+        "always @(*) y = a ^ b;",
+        "if (a != b) y <= 1'b1;"
+      ],
+      "correcta": 1,
+      "explicacion": "Instanciar primitivas lógicas (xor u_xor (y, a, b);) o submódulos interconectados corresponde al estilo estructural; assign es flujo de datos (dataflow) y always @(*) es conductual."
+    },
+    {
+      "id": "u2t4-q4-always-comb",
+      "pregunta": "¿Qué diferencia práctica existe entre always @(*) y always @(posedge clk) en Verilog sintetizable?",
+      "opciones": [
+        "always @(*) describe lógica combinacional (sin memoria, usa = con valores por defecto) y always @(posedge clk) describe lógica secuencial sincronizada por flanco (Flip-Flops, usa <=).",
+        "No hay diferencia funcional; ambos sintetizan exactamente el mismo circuito combinacional.",
+        "always @(*) solo puede usarse dentro de testbenches y no es sintetizable.",
+        "always @(posedge clk) prohíbe el uso de sentencias if-else."
+      ],
+      "correcta": 0,
+      "explicacion": "always @(*) se dispara ante cualquier cambio de entradas para sintetizar lógica combinacional libre de memoria (usando = e inicialización por defecto), mientras que always @(posedge clk) sintetiza Flip-Flops disparados por flanco (usando <=)."
+    }
+  ]
+}
