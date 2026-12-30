@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Laboratorio interactivo de Fundamentos de Diseño Digital en Verilog HDL (ESCOM-IPN). Aprende, Simula y Evalúa." />
+  <title>Fundamentos de Diseño Digital (Verilog HDL) · ESCOM-IPN</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="topbar-left">
+      <button
+        id="sidebar-toggle"
+        class="icon-btn"
+        type="button"
+        aria-label="Alternar menú lateral"
+        aria-controls="sidebar"
+        aria-expanded="true"
+        title="Mostrar u ocultar el menú lateral"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+
+      <a href="#portada" class="brand-link">
+        <span class="brand-badge" aria-hidden="true">FDD</span>
+        <span class="brand-text">
+          <span class="brand-title">Diseño Digital · Verilog HDL</span>
+          <span id="topbar-breadcrumb" class="brand-sub">Portada</span>
+        </span>
+      </a>
+    </div>
+
+    <div class="topbar-right">
+      <a href="#tema/4-4-dff" class="pilot-shortcut" title="Ir directamente al Tema Piloto 4.4 / 4.5">
+        <span aria-hidden="true">★</span>
+        <span>Piloto 4.4 / 4.5</span>
+      </a>
+      <a href="#portada" id="topbar-progress-pill" class="progress-pill" title="Avance general guardado en este navegador">
+        <span class="progress-pill-dot" aria-hidden="true"></span>
+        <span id="topbar-progress-text">Avance 0 %</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="inst-subbar">
+    <div class="inst-subbar-inner">
+      <span><strong>IPN · ESCOM</strong> — Ingeniería en Sistemas Computacionales (Plan 2020 · Semestre III)</span>
+      <span class="inst-subbar-triad">Aprende · Simula · Evalúa</span>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Menú principal del laboratorio">
+      <div class="sidebar-header">
+        <div>
+          <p class="sidebar-eyebrow">Laboratorio Interactivo</p>
+          <h2 class="sidebar-title">Menú del curso</h2>
+        </div>
+        <button id="sidebar-close" class="icon-btn icon-btn-sm" type="button" aria-label="Cerrar menú lateral" title="Cerrar menú">
+          ✕
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Navegación principal">
+        <div class="nav-group">
+          <p class="nav-group-label">Contenido</p>
+          <ul class="nav-list">
+            <li>
+              <a class="nav-link" data-route="portada" href="#portada">
+                <span class="nav-icon" aria-hidden="true">⌂</span>
+                <span>Portada</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" data-route="practicas" href="#practicas">
+                <span class="nav-icon" aria-hidden="true">⚙</span>
+                <span>Prácticas (9)</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" data-route="glosario" href="#glosario">
+                <span class="nav-icon" aria-hidden="true">Aa</span>
+                <span>Glosario</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="nav-group">
+          <p class="nav-group-label">Unidades temáticas</p>
+          <div id="sidebar-units" class="sidebar-units"></div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p class="sidebar-footer-note">
+          Progreso local guardado en <code>localStorage</code>. Sitio estático listo para GitHub Pages.
+        </p>
+      </div>
+    </aside>
+
+    <div class="content-column">
+      <main id="app-view" class="main-content" tabindex="-1" aria-live="polite">
+        <div class="loading-card">Cargando laboratorio...</div>
+      </main>
+
+      <footer class="site-footer" role="contentinfo">
+        <div class="site-footer-inner">
+          <p>
+            <strong>fdd-verilog-lab</strong> · Laboratorio abierto de Fundamentos de Diseño Digital (ESCOM-IPN, Plan 2020).
+          </p>
+          <p class="site-footer-links">
+            <a href="#portada">Portada</a>
+            <span aria-hidden="true">·</span>
+            <a href="#tema/4-4-dff">Tema Piloto 4.4 / 4.5</a>
+            <span aria-hidden="true">·</span>
+            <a href="#practicas">Prácticas</a>
+            <span aria-hidden="true">·</span>
+            <a href="#glosario">Glosario</a>
+          </p>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Modal de confirmación para reiniciar avance -->
+  <div id="reset-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title" hidden>
+    <div class="modal-card">
+      <h3 id="reset-modal-title">¿Reiniciar tu avance local?</h3>
+      <p>
+        Se borrarán las marcas de lectura, uso del simulador y respuestas guardadas en <code>localStorage</code> para este navegador. Esta acción no se puede deshacer.
+      </p>
+      <div class="modal-actions">
+        <button id="reset-cancel-btn" class="btn btn-secondary" type="button">Cancelar</button>
+        <button id="reset-confirm-btn" class="btn btn-danger" type="button">Sí, reiniciar avance</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
