@@ -1,0 +1,212 @@
+[
+  {
+    "id": "u1-algebra-boole",
+    "termino": "Álgebra de Boole",
+    "definicion": "Estructura algebraica definida sobre el conjunto binario {0, 1} con las operaciones AND, OR y NOT, cuyos postulados y teoremas (como las leyes de De Morgan y absorción) permiten analizar y simplificar funciones lógicas combinacionales.",
+    "unidad": 1,
+    "tema_relacionado": "1.2 Álgebra de Boole"
+  },
+  {
+    "id": "u1-minitermino",
+    "termino": "Minitérmino",
+    "definicion": "Producto lógico (AND) que contiene exactamente una vez cada variable de una función booleana, ya sea afirmada o negada, y que evalúa a 1 para una única combinación de la tabla de verdad. Permite expresar funciones en forma canónica Suma de Productos (SOP).",
+    "unidad": 1,
+    "tema_relacionado": "1.2 Álgebra de Boole"
+  },
+  {
+    "id": "u1-maxitermino",
+    "termino": "Maxitérmino",
+    "definicion": "Suma lógica (OR) que incluye exactamente una vez cada variable de una función booleana (afirmada o negada) y evalúa a 0 para una única fila de la tabla de verdad. Es la base de la forma canónica Producto de Sumas (POS).",
+    "unidad": 1,
+    "tema_relacionado": "1.2 Álgebra de Boole"
+  },
+  {
+    "id": "u1-mapa-karnaugh",
+    "termino": "Mapa de Karnaugh",
+    "definicion": "Representación gráfica bidimensional de una tabla de verdad organizada en código Gray, de modo que celdas adyacentes difieren en un solo bit. Permite minimizar funciones booleanas de forma visual agrupando potencias de dos (incluyendo condiciones don't care).",
+    "unidad": 1,
+    "tema_relacionado": "1.3 Método gráfico de Mapa de Karnaugh"
+  },
+  {
+    "id": "u1-implicante-primo-esencial",
+    "termino": "Implicante primo esencial",
+    "definicion": "Implicante primo (grupo máximo que no puede quedar contenido dentro de otro grupo más grande) que cubre al menos un minitérmino que ningún otro implicante primo cubre, por lo que debe incluirse obligatoriamente en la expresión minimizada.",
+    "unidad": 1,
+    "tema_relacionado": "1.3 Método gráfico de Mapa de Karnaugh"
+  },
+  {
+    "id": "u1-quine-mccluskey",
+    "termino": "Método de Quine-McCluskey",
+    "definicion": "Algoritmo tabular sistemático de minimización booleana basado en agrupar minitérminos por número de unos, combinar iterativamente pares que difieren en un bit para hallar todos los implicantes primos y resolver una tabla de cobertura mínima.",
+    "unidad": 1,
+    "tema_relacionado": "1.4 Método tabular de Quine-McCluskey"
+  },
+  {
+    "id": "u1-circuito-combinacional",
+    "termino": "Circuito combinacional",
+    "definicion": "Sistema digital libre de memoria en el que el valor de cada salida en cualquier instante depende exclusivamente de la combinación actual de sus entradas, sin retroalimentación ni dependencia de estados pasados.",
+    "unidad": 1,
+    "tema_relacionado": "1.5 Circuitos digitales combinatorios: problemas"
+  },
+  {
+    "id": "u2-escala-integracion",
+    "termino": "Escala de integración (SSI, MSI, LSI, VLSI)",
+    "definicion": "Clasificación de los circuitos integrados digitales según el número de compuertas o transistores contenidos en un solo chip: desde compuertas discretas (SSI) y bloques funcionales como MUX o sumadores (MSI), hasta microprocesadores y FPGAs de millones de compuertas (VLSI/ULSI).",
+    "unidad": 2,
+    "tema_relacionado": "2.1 Escala de Integración de los Circuitos Integrados (CI)"
+  },
+  {
+    "id": "u2-familia-logica",
+    "termino": "Familia lógica (TTL y CMOS)",
+    "definicion": "Conjunto de circuitos integrados digitales fabricados con la misma tecnología de transistores (bipolares BJT en TTL o MOSFET complementarios en CMOS), que comparten niveles de voltaje, consumo de potencia, velocidad de conmutación y reglas de interconexión.",
+    "unidad": 2,
+    "tema_relacionado": "2.2 Características de las Familias Lógicas"
+  },
+  {
+    "id": "u2-margen-ruido",
+    "termino": "Margen de ruido",
+    "definicion": "Medida cuantitativa de la inmunidad de una familia lógica frente a interferencias eléctricas no deseadas. Se define para nivel alto como NM_H = V_OH(min) - V_IH(min) y para nivel bajo como NM_L = V_IL(max) - V_OL(max).",
+    "unidad": 2,
+    "tema_relacionado": "2.2 Características de las Familias Lógicas"
+  },
+  {
+    "id": "u2-pld",
+    "termino": "Dispositivo Lógico Programable (PLD)",
+    "definicion": "Circuito integrado cuya función lógica no viene fijada de fábrica, sino que el diseñador la configura mediante arreglos programables de compuertas AND/OR o bloques lógicos (PROM, PAL, PLA, GAL, CPLD y FPGA).",
+    "unidad": 2,
+    "tema_relacionado": "2.3 Dispositivos Lógicos Programables (PLD)"
+  },
+  {
+    "id": "u2-fpga",
+    "termino": "FPGA (Field-Programmable Gate Array)",
+    "definicion": "Dispositivo lógico reconfigurable de alta densidad basado en matrices de bloques lógicos configurables (LUTs y flip-flops), interconexiones programables y recursos embebidos (BRAM, DSP) capaz de implementar sistemas digitales complejos a partir de código HDL.",
+    "unidad": 2,
+    "tema_relacionado": "2.3 Dispositivos Lógicos Programables (PLD)"
+  },
+  {
+    "id": "u2-verilog-hdl",
+    "termino": "Verilog HDL",
+    "definicion": "Lenguaje de Descripción de Hardware estandarizado (IEEE 1364) con sintaxis inspirada en C que permite modelar, simular y sintetizar circuitos digitales combinacionales y secuenciales en múltiples niveles de abstracción.",
+    "unidad": 2,
+    "tema_relacionado": "2.4 Lenguajes de Descripción de Hardware (HDL)"
+  },
+  {
+    "id": "u2-estilos-modelado-hdl",
+    "termino": "Estilos de modelado en HDL",
+    "definicion": "Enfoques de descripción de un circuito en Verilog: estructural (interconexión de compuertas o submódulos), flujo de datos (ecuaciones continuas con assign) y conductual (algoritmos con if-else o case dentro de bloques always).",
+    "unidad": 2,
+    "tema_relacionado": "2.4.2 Estilos de programación"
+  },
+  {
+    "id": "u2-sentencias-concurrentes-secuenciales",
+    "termino": "Sentencias concurrentes y secuenciales",
+    "definicion": "En Verilog, las sentencias concurrentes (assign, instanciaciones y bloques always entre sí) reflejan hardware operando en paralelo, mientras que las sentencias secuenciales (if, case, asignaciones dentro de un bloque always) se evalúan en orden de aparición.",
+    "unidad": 2,
+    "tema_relacionado": "2.4.3 Sentencias concurrentes y secuenciales"
+  },
+  {
+    "id": "u3-sumador-completo",
+    "termino": "Sumador completo (Full Adder)",
+    "definicion": "Bloque combinacional aritmético que suma dos bits de entrada (A y B) junto con un acarreo de entrada (Cin), produciendo un bit de suma (S = A XOR B XOR Cin) y un acarreo de salida (Cout = AB + Cin(A XOR B)).",
+    "unidad": 3,
+    "tema_relacionado": "3.1 Circuito sumador/restador y su descripción en HDL"
+  },
+  {
+    "id": "u3-acarreo-cascada",
+    "termino": "Acarreo en cascada (Ripple-Carry)",
+    "definicion": "Arquitectura de sumador paralelo de n bits formada al conectar el acarreo de salida de cada sumador completo al acarreo de entrada del siguiente bit más significativo; es compacta en hardware pero su retardo crece linealmente con n.",
+    "unidad": 3,
+    "tema_relacionado": "3.1 Circuito sumador/restador y su descripción en HDL"
+  },
+  {
+    "id": "u3-convertidor-codigo",
+    "termino": "Convertidor de código",
+    "definicion": "Circuito combinacional que traduce palabras binarias de una representación a otra —como Binario a Gray, BCD a Exceso-3 o BCD a display de 7 segmentos— para compatibilizar subsistemas, reducir errores de transición o visualizar datos.",
+    "unidad": 3,
+    "tema_relacionado": "3.2 Circuito convertidor de código y su descripción en HDL"
+  },
+  {
+    "id": "u3-comparador-magnitud",
+    "termino": "Comparador de magnitud",
+    "definicion": "Circuito combinacional que compara dos números binarios A y B de n bits desde el bit más significativo hasta el menos significativo y activa una de tres salidas mutuamente excluyentes: A > B, A = B o A < B.",
+    "unidad": 3,
+    "tema_relacionado": "3.3 Circuito comparador de magnitud y su descripción en HDL"
+  },
+  {
+    "id": "u3-multiplexor",
+    "termino": "Multiplexor (MUX) y Demultiplexor (DEMUX)",
+    "definicion": "El multiplexor selecciona una de 2^n entradas de datos hacia una única salida controlada por n líneas de selección; el demultiplexor realiza la función inversa distribuyendo una entrada única hacia una de 2^n salidas.",
+    "unidad": 3,
+    "tema_relacionado": "3.4 Circuitos multiplexor y demultiplexor"
+  },
+  {
+    "id": "u3-expansion-shannon",
+    "termino": "Teorema de Expansión de Shannon",
+    "definicion": "Teorema que permite descomponer cualquier función booleana respecto a una variable x como F = x'·F(x=0) + x·F(x=1), facilitando la síntesis sistemática de funciones combinacionales mediante multiplexores y tablas de búsqueda (LUT).",
+    "unidad": 3,
+    "tema_relacionado": "3.4.1 Teorema de Expansión de Shannon"
+  },
+  {
+    "id": "u3-codificador-decodificador",
+    "termino": "Decodificador y Codificador de prioridad",
+    "definicion": "Un decodificador n:2^n activa una única salida correspondiente al código binario de entrada (útil para generar minitérminos); un codificador de prioridad 2^n:n produce el índice binario de la entrada activa de mayor jerarquía junto con una bandera de validez.",
+    "unidad": 3,
+    "tema_relacionado": "3.5 Circuitos codificador y decodificador y su descripción en HDL"
+  },
+  {
+    "id": "u4-multivibrador",
+    "termino": "Multivibrador (monoestable, biestable y astable)",
+    "definicion": "Familia de circuitos regenerativos clasificados según sus estados estables: el biestable tiene dos estados estables (memoria de 1 bit), el monoestable genera un pulso temporizado ante un disparo y el astable oscila continuamente produciendo una señal de reloj.",
+    "unidad": 4,
+    "tema_relacionado": "4.1 Multivibradores en configuración monoestable, biestable y astable"
+  },
+  {
+    "id": "u4-temporizador-555",
+    "termino": "Temporizador 555",
+    "definicion": "Circuito integrado clásico compuesto por un divisor resistivo (1/3 y 2/3 Vcc), dos comparadores, un flip-flop SR y un transistor de descarga, ampliamente utilizado para implementar generadores de pulsos (modo monoestable) y osciladores de reloj (modo astable) mediante redes RC.",
+    "unidad": 4,
+    "tema_relacionado": "4.2 Configuraciones Monoestable y Astable del Temporizador 555"
+  },
+  {
+    "id": "u4-latch",
+    "termino": "Latch (cerrojo sensible por nivel)",
+    "definicion": "Elemento básico de memoria digital que responde continuamente a sus entradas mientras su señal de habilitación (EN) permanece en el nivel activo (comportamiento transparente) y retiene el último dato almacenado al deshabilitarse.",
+    "unidad": 4,
+    "tema_relacionado": "4.3 Elementos de memoria tipo Latch SR, JK, T y D"
+  },
+  {
+    "id": "u4-flip-flop",
+    "termino": "Flip-Flop (biestable disparado por flanco)",
+    "definicion": "Elemento de memoria síncrono (tipos SR, JK, T y D) que muestrea sus entradas y actualiza su salida Q únicamente en la transición activa (flanco ascendente o descendente) de la señal de reloj, constituyendo el bloque fundamental de la lógica secuencial.",
+    "unidad": 4,
+    "tema_relacionado": "4.4 Elementos de memoria tipo Flip-Flop SR, JK, T y D"
+  },
+  {
+    "id": "u4-flanco-reloj",
+    "termino": "Flanco de reloj (posedge / negedge)",
+    "definicion": "Transición instantánea de la señal de reloj de 0 a 1 (flanco ascendente, posedge) o de 1 a 0 (flanco descendente, negedge) que sincroniza la captura de datos en los flip-flops descritos en Verilog.",
+    "unidad": 4,
+    "tema_relacionado": "4.4 Elementos de memoria tipo Flip-Flop SR, JK, T y D"
+  },
+  {
+    "id": "u4-reset-asincrono",
+    "termino": "Reset asíncrono",
+    "definicion": "Señal de reinicio prioritaria incluida en la lista de sensibilidad de un flip-flop (por ejemplo, always @(posedge clk or posedge rst)) que fuerza la salida Q a un estado conocido de inmediato, sin esperar al siguiente flanco de reloj.",
+    "unidad": 4,
+    "tema_relacionado": "4.5 Descripción con HDL de Elementos de Memoria"
+  },
+  {
+    "id": "u4-asignacion-no-bloqueante",
+    "termino": "Asignación no bloqueante (<=)",
+    "definicion": "Operador de asignación procedimental en Verilog recomendado para describir flip-flops y registros dentro de bloques always @(posedge clk), ya que evalúa primero todos los lados derechos y actualiza las salidas simultáneamente al final del ciclo de simulación, evitando condiciones de carrera.",
+    "unidad": 4,
+    "tema_relacionado": "4.5 Descripción con HDL de Elementos de Memoria"
+  },
+  {
+    "id": "u4-tiempos-setup-hold",
+    "termino": "Tiempos de establecimiento (setup) y retención (hold)",
+    "definicion": "Restricciones temporales críticas de un flip-flop: el tiempo de setup (tsu) es el intervalo mínimo que el dato D debe permanecer estable antes del flanco de reloj, y el tiempo de hold (th) el intervalo mínimo después del flanco; violarlos puede causar metaestabilidad.",
+    "unidad": 4,
+    "tema_relacionado": "4.4 Elementos de memoria tipo Flip-Flop SR, JK, T y D"
+  }
+]
