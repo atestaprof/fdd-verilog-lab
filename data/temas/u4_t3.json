@@ -1,0 +1,163 @@
+{
+  "slug": "4-3-latches",
+  "unitId": 4,
+  "unitRoman": "IV",
+  "codigo": "4.3",
+  "titulo": "Elementos de memoria tipo Latch SR, JK, T y D",
+  "subtitulo": "Analiza el comportamiento sensible por nivel (transparencia), sus tablas características y de excitación, y su modelado en Verilog-2001.",
+  "badge": "Unidad IV · Subtema 4.3",
+  "simulatorId": "latches",
+  "prevRoute": {
+    "label": "4.2 Temporizador 555",
+    "href": "#tema/4-2-timer-555"
+  },
+  "nextRoute": {
+    "label": "4.4 / 4.5 Flip-Flop D",
+    "href": "#tema/4-4-dff"
+  },
+  "aprende": {
+    "eyebrow": "Aprende · Sensibilidad por nivel, tablas y Verilog",
+    "heading": "Latches SR, JK, T y D: sensibilidad por nivel frente a Flip-Flops",
+    "lead": "Un latch (cerrojo) es un elemento biestable sensible por nivel: mientras su señal de habilitación EN permanece activa (EN = 1), las entradas gobiernan continuamente a la salida Q (ventana de transparencia). Al desactivar EN = 0, el latch congela y retiene el último valor almacenado.",
+    "concepts": [
+      {
+        "title": "Diferencia clave frente al Flip-Flop",
+        "text": "Un Latch responde durante todo el nivel alto de EN (transparente), por lo que múltiples cambios en la entrada mientras EN = 1 se propagan a Q. Un Flip-Flop solo muestrea en un flanco (posedge/negedge) del reloj."
+      },
+      {
+        "title": "Latch SR y estado prohibido",
+        "text": "Con S = 1, R = 0 establece Q = 1 (Set); con S = 0, R = 1 borra Q = 0 (Reset); con S = 0, R = 0 retiene. La combinación S = 1, R = 1 es un estado prohibido porque fuerza Q = Q_n y produce ambigüedad al regresar a 00."
+      },
+      {
+        "title": "Latch D transparente",
+        "text": "Conecta S = D y R = ~D para eliminar el estado prohibido. Mientras EN = 1, Q sigue instantáneamente a D (Q(t+1) = D); cuando EN = 0, memoriza el último bit."
+      },
+      {
+        "title": "Latches JK y T: condición de carrera (race-around)",
+        "text": "En latches JK (con J = K = 1) y T (con T = 1), si el pulso EN = 1 dura más que el retardo de propagación de las compuertas, la salida Q oscila repetidamente durante el mismo pulso (race-around). Esta limitación motivó el uso de Flip-Flops disparados por flanco."
+      }
+    ],
+    "tables": [
+      {
+        "title": "Tablas características de Latches habilitados (cuando EN = 1)",
+        "subtitle": "Si EN = 0, todos los latches conservan su estado actual Q(t+1) = Q(t) sin importar las entradas.",
+        "headers": [
+          "Tipo",
+          "Entradas (con EN = 1)",
+          "Estado siguiente Q(t+1)",
+          "Operación / Observación"
+        ],
+        "rows": [
+          ["Latch SR", "S=0, R=0", "Q(t)", "Retención (sin cambio)"],
+          ["Latch SR", "S=0, R=1", "0", "Reset (borrado)"],
+          ["Latch SR", "S=1, R=0", "1", "Set (establecimiento)"],
+          ["Latch SR", "S=1, R=1", "Prohibido", "Estado inválido (Q = Q_n, incertidumbre al soltar)"],
+          ["Latch D", "D = 0 / D = 1", "D", "Transparente: Q copia a D mientras EN = 1"],
+          ["Latch JK", "J=0, K=0 / 0,1 / 1,0", "Q(t) / 0 / 1", "Retención / Reset / Set"],
+          ["Latch JK", "J=1, K=1", "~Q(t) (!)", "Complemento (sujeto a race-around si EN=1 es prolongado)"],
+          ["Latch T", "T=0 / T=1", "Q(t) / ~Q(t) (!)", "Retención / Complemento (sujeto a race-around en nivel)"]
+        ]
+      },
+      {
+        "title": "Tablas de excitación (transición deseada Q(t) → Q(t+1) con EN = 1)",
+        "subtitle": "Indican qué valores de entrada se requieren para provocar cada transición de estado (X = don't care).",
+        "headers": [
+          "Q(t) → Q(t+1)",
+          "Latch SR (S, R)",
+          "Latch JK (J, K)",
+          "Latch T (T)",
+          "Latch D (D)"
+        ],
+        "rows": [
+          ["0 → 0", "0, X", "0, X", "0", "0"],
+          ["0 → 1", "1, 0", "1, X", "1", "1"],
+          ["1 → 0", "0, 1", "X, 1", "1", "0"],
+          ["1 → 1", "X, 0", "X, 0", "0", "1"]
+        ]
+      }
+    ],
+    "codeBlocks": [
+      {
+        "title": "Descripción en Verilog-2001 de un Latch D intencional (latch_d.v)",
+        "desc": "Observa que al usar always @(*) y omitir la rama else en if (en), el sintetizador infiere explícitamente un latch sensible por nivel. Por esta misma razón, en circuitos combinacionales puros siempre se exige cubrir todas las ramas para evitar latches accidentales.",
+        "filename": "latch_d.v",
+        "code": "`timescale 1ns/1ps\n\nmodule latch_d (\n    input  wire en,\n    input  wire d,\n    output reg  q\n);\n    // Sensible por nivel: transparente mientras en == 1\n    always @(*) begin\n        if (en)\n            q = d;\n    end\nendmodule",
+        "collapsible": false
+      },
+      {
+        "title": "Latch SR con habilitación por nivel (latch_sr_en.v)",
+        "desc": "En simulación digital se evita propagar ambigüedad dando prioridad explícita o documentando el estado prohibido (S=1, R=1).",
+        "filename": "latch_sr_en.v",
+        "code": "`timescale 1ns/1ps\n\nmodule latch_sr_en (\n    input  wire en,\n    input  wire s,\n    input  wire r,\n    output reg  q\n);\n    always @(*) begin\n        if (en) begin\n            case ({s, r})\n                2'b10:   q = 1'b1; // Set\n                2'b01:   q = 1'b0; // Reset\n                2'b11:   q = 1'bx; // Estado prohibido (indeterminado)\n                default: q = q;    // 2'b00: retencion\n            endcase\n        end\n    end\nendmodule",
+        "collapsible": true
+      },
+      {
+        "title": "Testbench auto-verificable para Latches (tb_latches_u4.v)",
+        "desc": "Compila y simula con: iverilog -g2001 -Wall -o sim_latches.vvp latch_d.v latch_sr_en.v tb_latches_u4.v && vvp sim_latches.vvp",
+        "filename": "tb_latches_u4.v",
+        "code": "`timescale 1ns/1ps\n\nmodule tb_latches_u4;\n    reg  en, d, s, r;\n    wire q_d, q_sr;\n    integer errors;\n\n    latch_d     u_ld  (.en(en), .d(d), .q(q_d));\n    latch_sr_en u_lsr (.en(en), .s(s), .r(r), .q(q_sr));\n\n    initial begin\n        errors = 0;\n        en = 1'b1; d = 1'b0; s = 1'b0; r = 1'b1;\n        #5;\n        if (q_d !== 1'b0 || q_sr !== 1'b0) begin\n            $display(\"ERROR [t=%0t]: inicializacion fallida q_d=%b q_sr=%b\", $time, q_d, q_sr);\n            errors = errors + 1;\n        end\n\n        // Transparencia de Latch D con EN = 1 (cambia sin flanco de reloj)\n        d = 1'b1; #2;\n        if (q_d !== 1'b1) begin\n            $display(\"ERROR [t=%0t]: Latch D no reflejo d=1 con en=1\", $time);\n            errors = errors + 1;\n        end\n        d = 1'b0; #2;\n        if (q_d !== 1'b0) begin\n            $display(\"ERROR [t=%0t]: Latch D no reflejo d=0 con en=1\", $time);\n            errors = errors + 1;\n        end\n        d = 1'b1; #2;\n\n        // Set en Latch SR con EN = 1\n        s = 1'b1; r = 1'b0; #2;\n        if (q_sr !== 1'b1) begin\n            $display(\"ERROR [t=%0t]: Latch SR no hizo Set\", $time);\n            errors = errors + 1;\n        end\n\n        // Retencion con EN = 0: cambios en entradas no alteran Q\n        en = 1'b0; #2;\n        d = 1'b0; s = 1'b0; r = 1'b1; #5;\n        if (q_d !== 1'b1 || q_sr !== 1'b1) begin\n            $display(\"ERROR [t=%0t]: retencion fallida con en=0\", $time);\n            errors = errors + 1;\n        end\n\n        // Verificar estado prohibido SR=11 con EN = 1\n        en = 1'b1; s = 1'b1; r = 1'b1; #2;\n        if (q_sr !== 1'bx) begin\n            $display(\"ERROR [t=%0t]: se esperaba x en estado prohibido SR=11\", $time);\n            errors = errors + 1;\n        end\n\n        if (errors == 0)\n            $display(\"PASS: Todas las pruebas de latch_d y latch_sr_en aprobadas (0 errores).\");\n        else\n            $display(\"FAIL: Se detectaron %0d errores.\", errors);\n        $finish;\n    end\nendmodule",
+        "collapsible": true
+      }
+    ],
+    "callouts": [
+      {
+        "kind": "warn",
+        "html": "<strong>Regla de oro en diseño FPGA:</strong> en diseños síncronos en FPGA evita inferir latches (como <code>if (en) q = d;</code> sin <code>else</code>) salvo intención explícita; prefiere siempre Flip-Flops sincronizados por reloj (Subtema 4.4 / 4.5)."
+      }
+    ],
+    "nextStep": {
+      "tab": "simula",
+      "text": "Abre la pestaña Simula para probar los 4 tipos de Latch (SR, JK, T y D), observar la ventana transparente cuando EN = 1 y ver el estado prohibido en el cronograma."
+    }
+  },
+  "evalua": [
+    {
+      "id": "u4t3-q1-transparency",
+      "pregunta": "En un Latch D habilitado por nivel alto (EN = 1), la entrada D cambia de 0 → 1 → 0 mientras EN permanece en 1. ¿Cómo se comporta la salida Q?",
+      "opciones": [
+        "Q ignora los cambios de D hasta que EN baje a 0.",
+        "Q sigue inmediatamente la misma secuencia 0 → 1 → 0 porque el latch es transparente mientras EN = 1.",
+        "Q solo captura el primer valor (0) en el flanco ascendente de EN.",
+        "Q entra en estado prohibido."
+      ],
+      "correcta": 1,
+      "explicacion": "La transparencia por nivel define al Latch D: durante todo el intervalo en que EN = 1, la salida Q refleja en tiempo real cualquier cambio de D."
+    },
+    {
+      "id": "u4t3-q2-sr-forbidden",
+      "pregunta": "En un Latch SR habilitado en alto (EN = 1), ¿qué ocurre cuando se aplica simultáneamente S = 1 y R = 1?",
+      "opciones": [
+        "Conmuta (toggle) limpiamente entre 0 y 1.",
+        "Retiene el último valor almacenado.",
+        "Entra en estado prohibido/indeterminado porque intenta activar Set y Reset al mismo tiempo.",
+        "Fuerza Q = 1 con prioridad sobre Reset."
+      ],
+      "correcta": 2,
+      "explicacion": "En un latch SR clásico con compuertas NOR/NAND, S = R = 1 viola la condición complementaria Q ≠ Q_n y genera incertidumbre si ambas entradas regresan simultáneamente a 0."
+    },
+    {
+      "id": "u4t3-q3-excitation",
+      "pregunta": "De acuerdo con la tabla de excitación de un Latch JK (con EN = 1), ¿qué combinación mínima (J, K) se requiere para realizar la transición Q(t) = 0 → Q(t+1) = 1?",
+      "opciones": [
+        "J = 0, K = X",
+        "J = 1, K = X",
+        "J = X, K = 1",
+        "J = X, K = 0"
+      ],
+      "correcta": 1,
+      "explicacion": "Para pasar de 0 a 1 en un elemento JK basta fijar J = 1; K puede ser 0 (operación Set) o 1 (operación Toggle desde 0), por lo que K es don't care (X)."
+    },
+    {
+      "id": "u4t3-q4-verilog-latch",
+      "pregunta": "¿Qué diferencia en Verilog distingue la descripción de un Latch D frente a un Flip-Flop D?",
+      "opciones": [
+        "El Latch D usa always @(*) con if (en) q = d; (sensible por nivel, sin else), mientras que el Flip-Flop D usa always @(posedge clk) con asignación no bloqueante q <= d;.",
+        "El Latch D usa assign q <= d; y el Flip-Flop usa always @(*).",
+        "No existe diferencia en Verilog; ambos usan always @(posedge clk).",
+        "El Latch D únicamente puede describirse en un testbench con initial."
+      ],
+      "correcta": 0,
+      "explicacion": "La lista de sensibilidad sin posedge/negedge (always @(*)) junto con una asignación condicional incompleta (if (en) q = d;) sintetiza un latch sensible por nivel, a diferencia de always @(posedge clk) que sintetiza un flip-flop."
+    }
+  ]
+}

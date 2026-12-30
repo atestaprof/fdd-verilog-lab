@@ -1,0 +1,117 @@
+{
+  "slug": "4-2-timer-555",
+  "unitId": 4,
+  "unitRoman": "IV",
+  "codigo": "4.2",
+  "titulo": "Configuraciones Monoestable y Astable del Temporizador 555",
+  "subtitulo": "Domina la arquitectura interna del circuito integrado NE555, sus fórmulas de diseño RC y la relación entre Vc(t) y Vout(t).",
+  "badge": "Unidad IV · Subtema 4.2",
+  "simulatorId": "timer555",
+  "prevRoute": {
+    "label": "4.1 Multivibradores",
+    "href": "#tema/4-1-multivibradores"
+  },
+  "nextRoute": {
+    "label": "4.3 Latches SR, JK, T y D",
+    "href": "#tema/4-3-latches"
+  },
+  "aprende": {
+    "eyebrow": "Aprende · Arquitectura NE555 y ecuaciones de diseño",
+    "heading": "Funcionamiento interno y ecuaciones del Temporizador 555",
+    "lead": "El circuito integrado 555 combina un divisor resistivo interno de tres resistencias iguales (que fija los umbrales en 1/3 Vcc y 2/3 Vcc), dos comparadores analógicos, un flip-flop SR interno, un transistor de descarga (pin 7) y una etapa de salida (pin 3).",
+    "concepts": [
+      {
+        "title": "Divisor resistivo y umbrales 1/3 y 2/3 Vcc",
+        "text": "Tres resistencias internas de 5 kΩ establecen las referencias exactas: el comparador inferior dispara el flip-flop cuando TRIG cae debajo de 1/3 Vcc y el comparador superior lo reinicia cuando THRES supera 2/3 Vcc."
+      },
+      {
+        "title": "Modo Monoestable (Pulso único)",
+        "text": "Un flanco descendente en TRIG (< 1/3 Vcc) pone OUT = 1 y apaga el transistor de descarga. El capacitor C se carga por R1 desde 0 V hasta 2/3 Vcc, momento en el que OUT vuelve a 0 y C se descarga rápidamente."
+      },
+      {
+        "title": "Modo Astable (Reloj libre)",
+        "text": "Los pines TRIG y THRES se unen al capacitor C. Así, Vc(t) oscila perpetuamente entre 1/3 Vcc y 2/3 Vcc: se carga a través de R1 + R2 (salida alta tH) y se descarga solo a través de R2 hacia el pin 7 (salida baja tL)."
+      },
+      {
+        "title": "Ciclo de trabajo mayor al 50 %",
+        "text": "Como la carga recorre R1 + R2 y la descarga únicamente R2, siempre se cumple tH > tL y el ciclo de trabajo D = (R1 + R2) / (R1 + 2·R2) resulta estrictamente superior al 50 % en la topología astable básica."
+      }
+    ],
+    "formulas": [
+      {
+        "title": "Monoestable · Ancho de pulso",
+        "expr": "T = 1.1 · R1 · C",
+        "desc": "Duración exacta del pulso de salida en segundos (R1 en Ω, C en F)."
+      },
+      {
+        "title": "Astable · Tiempo en alto (tH)",
+        "expr": "tH = 0.693 · (R1 + R2) · C",
+        "desc": "Intervalo de carga de C desde 1/3 Vcc hasta 2/3 Vcc."
+      },
+      {
+        "title": "Astable · Tiempo en bajo (tL)",
+        "expr": "tL = 0.693 · R2 · C",
+        "desc": "Intervalo de descarga de C desde 2/3 Vcc hasta 1/3 Vcc por el pin 7."
+      },
+      {
+        "title": "Astable · Periodo y Frecuencia",
+        "expr": "T = tH + tL  |  f ≈ 1.44 / ((R1 + 2·R2) · C)",
+        "desc": "Frecuencia de oscilación en Hz (1 / 0.693 ≈ 1.443)."
+      },
+      {
+        "title": "Astable · Ciclo de trabajo (D)",
+        "expr": "D = (R1 + R2) / (R1 + 2·R2) × 100 %",
+        "desc": "Proporción del periodo en nivel alto. Si R2 ≫ R1, D se aproxima al 50 %."
+      }
+    ],
+    "svgDiagram": "timer555-pins",
+    "callouts": [
+      {
+        "kind": "warn",
+        "html": "<strong>Consejo de laboratorio:</strong> nunca elijas <code>R1 = 0 Ω</code> en modo astable, ya que el pin 7 (<code>DISCH</code>) cortocircuitaría <code>VCC</code> directamente a tierra al activarse el transistor de descarga. Usa al menos <code>R1 ≥ 1 kΩ</code>."
+      }
+    ],
+    "nextStep": {
+      "tab": "simula",
+      "text": "Ajusta los deslizadores de R1, R2 y C en la pestaña Simula para calcular f, T y D en vivo y observar la curva exponencial Vc(t) junto a la onda cuadrada de salida."
+    }
+  },
+  "evalua": [
+    {
+      "id": "u4t2-q1-mono-calc",
+      "pregunta": "Diseñas un Temporizador 555 en modo MONOESTABLE con R1 = 100 kΩ y C = 10 µF. ¿Cuál es la duración aproximada T del pulso de salida?",
+      "opciones": [
+        "T ≈ 0.11 s",
+        "T ≈ 1.10 s",
+        "T ≈ 6.93 s",
+        "T ≈ 11.0 s"
+      ],
+      "correcta": 1,
+      "explicacion": "Aplicando la fórmula del modo monoestable: T = 1.1 × R1 × C = 1.1 × (100 × 10³ Ω) × (10 × 10⁻⁶ F) = 1.1 × 1.0 s = 1.10 s."
+    },
+    {
+      "id": "u4t2-q2-astable-calc",
+      "pregunta": "Un 555 en configuración ASTABLE emplea R1 = 10 kΩ, R2 = 10 kΩ y C = 10 µF. ¿Cuál es su frecuencia aproximada f y su ciclo de trabajo D?",
+      "opciones": [
+        "f ≈ 4.8 Hz y D = 66.7 %",
+        "f ≈ 14.4 Hz y D = 50.0 %",
+        "f ≈ 2.4 Hz y D = 33.3 %",
+        "f ≈ 7.2 Hz y D = 75.0 %"
+      ],
+      "correcta": 0,
+      "explicacion": "Con R1 + 2·R2 = 30 kΩ y C = 10 µF: f ≈ 1.44 / (30×10³ × 10×10⁻⁶) = 1.44 / 0.3 = 4.8 Hz. El ciclo de trabajo es D = (10 + 10) / (10 + 20) × 100 % = 20 / 30 × 100 % = 66.7 %."
+    },
+    {
+      "id": "u4t2-q3-thresholds",
+      "pregunta": "En operación astable estacionaria, ¿entre qué dos niveles de voltaje oscila el capacitor C conectado a los pines TRIG (2) y THRES (6) del 555?",
+      "opciones": [
+        "Entre 0 V y Vcc",
+        "Entre 1/4 Vcc y 3/4 Vcc",
+        "Entre 1/3 Vcc y 2/3 Vcc",
+        "Entre 0.7 V y 5.0 V fijos"
+      ],
+      "correcta": 2,
+      "explicacion": "El divisor resistivo interno de tres resistencias iguales fija los umbrales de los dos comparadores exactamente en 1/3 Vcc y 2/3 Vcc; en estado estacionario el capacitor nunca se descarga hasta 0 V."
+    }
+  ]
+}

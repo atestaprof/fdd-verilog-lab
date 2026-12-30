@@ -1,7 +1,6 @@
-import { UNITS, PRACTICAS, VERILOG_PILOT, PILOT_QUIZ } from './data-temario.js';
-import { mountDffSimulator } from './sim-dff.js';
-
-const STORAGE_KEY = 'fdd_verilog_lab_v1';
+import { UNITS, PRACTICAS, getTopicMetaBySlug, getRouteForGlossaryTopic } from './data-temario.js';
+import { computeGlobalMetrics, resetAllProgress } from './storage.js';
+import { renderModularTopic } from './topic-view.js';
 
 const appShell = document.getElementById('app-shell');
 const appView = document.getElementById('app-view');
@@ -19,102 +18,16 @@ const resetConfirmBtn = document.getElementById('reset-confirm-btn');
 let activeCleanup = null;
 let glossaryCache = null;
 let glossaryState = { query: '', unit: 'all' };
-let activePilotTab = 'aprende';
 
 // ============================================================================
-// Estado y persistencia en localStorage
+// Chrome global y menú lateral colapsable
 // ============================================================================
-
-function getDefaultProgress() {
-  return {
-    pilot: {
-      aprendeDone: false,
-      simulaDone: false,
-      quizAnswers: {},
-    },
-  };
-}
-
-function loadProgress() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return getDefaultProgress();
-    const parsed = JSON.parse(raw);
-    return {
-      pilot: {
-        aprendeDone: Boolean(parsed?.pilot?.aprendeDone),
-        simulaDone: Boolean(parsed?.pilot?.simulaDone),
-        quizAnswers:
-          parsed?.pilot?.quizAnswers && typeof parsed.pilot.quizAnswers === 'object'
-            ? parsed.pilot.quizAnswers
-            : {},
-      },
-    };
-  } catch {
-    return getDefaultProgress();
-  }
-}
-
-let progress = loadProgress();
-
-function saveProgress() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-  } catch {
-    // Ignorar errores de cuota o modo privado estricto
-  }
-  updateProgressChrome();
-}
-
-function computeMetrics() {
-  const answers = progress.pilot.quizAnswers || {};
-  let correctCount = 0;
-  let answeredCount = 0;
-
-  PILOT_QUIZ.forEach((q) => {
-    if (Object.prototype.hasOwnProperty.call(answers, q.id)) {
-      answeredCount += 1;
-      if (answers[q.id] === q.correcta) {
-        correctCount += 1;
-      }
-    }
-  });
-
-  const aprendePts = progress.pilot.aprendeDone ? 10 : 0;
-  const simulaPts = progress.pilot.simulaDone ? 10 : 0;
-  const quizPts = Math.round((correctCount / PILOT_QUIZ.length) * 80);
-  const pilotPercent = Math.min(100, aprendePts + simulaPts + quizPts);
-
-  const unitsPercent = {
-    1: 0,
-    2: 0,
-    3: 0,
-    4: pilotPercent,
-  };
-
-  const overallPercent = Math.round(
-    (unitsPercent[1] + unitsPercent[2] + unitsPercent[3] + unitsPercent[4]) / 4
-  );
-
-  return {
-    correctCount,
-    answeredCount,
-    totalQuiz: PILOT_QUIZ.length,
-    pilotPercent,
-    unitsPercent,
-    overallPercent,
-  };
-}
 
 function updateProgressChrome() {
-  const m = computeMetrics();
+  const m = computeGlobalMetrics();
   topbarProgressText.textContent = `Avance ${m.overallPercent} %`;
   renderSidebarUnits();
 }
-
-// ============================================================================
-// Menú lateral colapsable
-// ============================================================================
 
 function isMobileViewport() {
   return window.matchMedia('(max-width: 900px)').matches;
@@ -158,10 +71,9 @@ window.addEventListener('keydown', (e) => {
 });
 
 function renderSidebarUnits() {
-  const m = computeMetrics();
+  const m = computeGlobalMetrics();
   const currentHash = window.location.hash || '#portada';
 
-  // Preservar estado abierto de las unidades si ya estaban renderizadas
   const openMap = new Map();
   sidebarUnitsEl.querySelectorAll('details[data-unit-id]').forEach((d) => {
     openMap.set(Number(d.dataset.unitId), d.open);
@@ -170,16 +82,24 @@ function renderSidebarUnits() {
   sidebarUnitsEl.innerHTML = UNITS.map((u) => {
     const pct = m.unitsPercent[u.id] || 0;
     const isUnitRoute = currentHash === `#unidad/${u.id}`;
-    const isPilotRoute = u.id === 4 && currentHash.startsWith('#tema/4-4-dff');
-    const isOpen = openMap.has(u.id) ? openMap.get(u.id) : u.id === 4 || isUnitRoute || isPilotRoute;
+    const hasActiveTopic = u.subtemas.some((s) => s.slug && currentHash.startsWith(`#tema/${s.slug}`));
+    const isOpen = openMap.has(u.id) ? openMap.get(u.id) : u.id === 4 || isUnitRoute || hasActiveTopic;
 
     const subItems = u.subtemas
       .map((s) => {
         const href = s.disponible && s.route ? s.route : `#unidad/${u.id}`;
-        const active = s.isPilot && isPilotRoute;
-        const badge = s.isPilot
-          ? `<span class="tag-mini tag-pilot">★ Piloto</span>`
-          : `<span class="tag-mini tag-soon">Pronto</span>`;
+        const active = Boolean(s.slug && currentHash.startsWith(`#tema/${s.slug}`));
+        const tm = s.slug ? m.topicsMetrics[s.slug] : null;
+        let badge = `<span class="tag-mini tag-soon">Pronto</span>`;
+        if (s.disponible && tm) {
+          badge =
+            tm.percent > 0
+              ? `<span class="tag-mini" style="background:var(--success-soft);color:var(--success);">${tm.percent} %</span>`
+              : s.isPilot
+                ? `<span class="tag-mini tag-pilot">★ Piloto</span>`
+                : `<span class="tag-mini" style="background:var(--aprende-soft);color:var(--aprende);">Activo</span>`;
+        }
+
         return `
           <li>
             <a class="sidebar-sublink ${s.isPilot ? 'pilot-item' : ''} ${active ? 'active' : ''}" href="${href}">
@@ -213,7 +133,6 @@ function renderSidebarUnits() {
     `;
   }).join('');
 
-  // Resaltar enlaces principales
   document.querySelectorAll('.nav-link[data-route]').forEach((link) => {
     const r = link.dataset.route;
     const isActive =
@@ -247,35 +166,38 @@ resetModal.addEventListener('click', (e) => {
   if (e.target === resetModal) closeResetModal();
 });
 resetConfirmBtn.addEventListener('click', () => {
-  progress = getDefaultProgress();
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // noop
-  }
+  resetAllProgress();
   closeResetModal();
   updateProgressChrome();
   route();
 });
 
 // ============================================================================
-// Vistas
+// Portada y Unidades
 // ============================================================================
 
 function renderPortada() {
-  const m = computeMetrics();
+  const m = computeGlobalMetrics();
   topbarBreadcrumb.textContent = 'Portada';
 
   const unitCardsHtml = UNITS.map((u) => {
     const pct = m.unitsPercent[u.id] || 0;
-    const hasPilot = u.id === 4;
+    const hasInteractive = u.subtemas.some((s) => s.disponible);
+
     const listHtml = u.subtemas
       .map((s) => {
-        if (s.isPilot) {
+        if (s.disponible && s.route) {
+          const tm = s.slug ? m.topicsMetrics[s.slug] : null;
+          const pctChip =
+            tm && tm.percent > 0
+              ? `<a href="${s.route}" class="badge badge-success">${tm.percent} %</a>`
+              : s.isPilot
+                ? `<a href="${s.route}" class="badge badge-pilot">★ Abrir</a>`
+                : `<a href="${s.route}" class="badge badge-aprende">Abrir →</a>`;
           return `
-            <li class="unit-subtopic-item pilot">
-              <span><strong>${escapeHtml(s.codigo)}</strong> · ${escapeHtml(s.titulo)}</span>
-              <a href="${s.route}" class="badge badge-pilot">★ Abrir</a>
+            <li class="unit-subtopic-item ${s.isPilot ? 'pilot' : 'available'}">
+              <a href="${s.route}"><strong>${escapeHtml(s.codigo)}</strong> · ${escapeHtml(s.titulo)}</a>
+              ${pctChip}
             </li>
           `;
         }
@@ -290,12 +212,12 @@ function renderPortada() {
 
     return `
       <article class="unit-card">
-        <div class="unit-card-header ${hasPilot ? 'has-pilot' : ''}">
+        <div class="unit-card-header ${hasInteractive ? 'has-pilot' : ''}">
           <div>
             <div class="unit-card-num">Unidad temática ${u.roman}</div>
             <h3 class="unit-card-title">${escapeHtml(u.titulo)}</h3>
           </div>
-          <span class="badge ${hasPilot ? 'badge-pilot' : 'badge-navy'}">${pct} %</span>
+          <span class="badge ${hasInteractive ? 'badge-pilot' : 'badge-navy'}">${pct} %</span>
         </div>
 
         <div class="unit-card-body">
@@ -316,8 +238,8 @@ function renderPortada() {
           <div class="unit-card-footer">
             <a class="btn btn-secondary btn-sm" href="#unidad/${u.id}">Ver temario de Unidad ${u.roman}</a>
             ${
-              hasPilot
-                ? `<a class="btn btn-primary btn-sm" href="#tema/4-4-dff">Ir al Tema Piloto →</a>`
+              u.id === 4
+                ? `<a class="btn btn-primary btn-sm" href="#tema/4-1-multivibradores">Iniciar Unidad IV →</a>`
                 : ''
             }
           </div>
@@ -336,14 +258,14 @@ function renderPortada() {
           Verilog HDL sintetizable y dispositivos lógicos programables bajo el modelo <strong>Aprende · Simula · Evalúa</strong>.
         </p>
         <div class="hero-actions">
-          <a href="#tema/4-4-dff" class="btn btn-gold">★ Abrir Tema Piloto (4.4 / 4.5 Flip-Flop D)</a>
-          <a href="#glosario" class="btn btn-ghost-light">Explorar Glosario (30 términos)</a>
-          <a href="#practicas" class="btn btn-ghost-light">Ver 9 Prácticas</a>
+          <a href="#unidad/4" class="btn btn-gold">★ Explorar Unidad IV Completa (4.1 – 4.5)</a>
+          <a href="#glosario" class="btn btn-ghost-light">Glosario (30 términos)</a>
+          <a href="#practicas" class="btn btn-ghost-light">9 Prácticas</a>
         </div>
         <div class="hero-pills">
-          <span class="hero-pill">4 Unidades temáticas</span>
-          <span class="hero-pill">9 Prácticas oficiales</span>
-          <span class="hero-pill">100 % estático · Sin servidor</span>
+          <span class="hero-pill">Unidad IV completa (4 estaciones)</span>
+          <span class="hero-pill">15 reactivos autocalificables</span>
+          <span class="hero-pill">100 % estático · GitHub Pages</span>
         </div>
       </div>
 
@@ -370,7 +292,7 @@ function renderPortada() {
         <div>
           <h2 id="progress-heading" class="section-heading">Tu avance en el laboratorio</h2>
           <p class="section-lead" style="margin-bottom:0;">
-            El progreso se calcula y guarda automáticamente en este navegador (<code>localStorage</code>).
+            El progreso de los 4 temas de la Unidad IV y el avance general se guardan automáticamente en <code>localStorage</code>.
           </p>
         </div>
         <button id="portada-reset-btn" type="button" class="btn btn-outline-danger btn-sm">
@@ -385,15 +307,15 @@ function renderPortada() {
         </div>
         <div class="stat-tile">
           <span class="stat-value">${m.unitsPercent[4]} %</span>
-          <span class="stat-label">Unidad IV (Piloto 4.4 / 4.5)</span>
+          <span class="stat-label">Unidad IV (4.1 – 4.5)</span>
         </div>
         <div class="stat-tile">
-          <span class="stat-value">${m.correctCount} / ${m.totalQuiz}</span>
+          <span class="stat-value">${m.totalCorrect} / ${m.totalQuiz}</span>
           <span class="stat-label">Reactivos aprobados</span>
         </div>
         <div class="stat-tile">
-          <span class="stat-value">${progress.pilot.simulaDone ? 'Activa' : 'Pendiente'}</span>
-          <span class="stat-label">Estación Simula 4.4 / 4.5</span>
+          <span class="stat-value">${m.completedTopics} / ${m.activeTopicsCount}</span>
+          <span class="stat-label">Temas U. IV al 100 %</span>
         </div>
       </div>
 
@@ -411,7 +333,7 @@ function renderPortada() {
     <section class="section-block" aria-labelledby="units-heading">
       <h2 id="units-heading" class="section-heading">Las cuatro unidades temáticas</h2>
       <p class="section-lead">
-        Selecciona una unidad para revisar sus subtemas o entra directamente al tema piloto interactivo de la Unidad IV.
+        La <strong>Unidad IV</strong> cuenta con sus 4 estaciones interactivas completas (4.1, 4.2, 4.3 y 4.4 / 4.5).
       </p>
       <div class="units-grid">${unitCardsHtml}</div>
     </section>
@@ -427,26 +349,31 @@ function renderUnitView(unitId) {
     return;
   }
 
-  const m = computeMetrics();
+  const m = computeGlobalMetrics();
   const pct = m.unitsPercent[unit.id] || 0;
   topbarBreadcrumb.textContent = `Unidad ${unit.roman}`;
 
   const subtopicsHtml = unit.subtemas
     .map((s) => {
-      if (s.isPilot) {
+      if (s.disponible && s.slug) {
+        const tm = m.topicsMetrics[s.slug];
         return `
-          <article class="card" style="border-top:4px solid var(--simula-accent);">
+          <article class="card" style="border-top:4px solid ${s.isPilot ? 'var(--simula-accent)' : 'var(--aprende)'};">
             <div class="topic-meta-row">
               <span class="badge badge-navy">Subtema ${escapeHtml(s.codigo)}</span>
-              <span class="badge badge-pilot">★ Tema Piloto Funcional</span>
-              <span class="badge badge-success">Avance: ${m.pilotPercent} %</span>
+              ${
+                s.isPilot
+                  ? `<span class="badge badge-pilot">★ Tema Piloto</span>`
+                  : `<span class="badge badge-aprende">Estación interactiva</span>`
+              }
+              <span class="badge badge-success">Avance: ${tm ? tm.percent : 0} %</span>
             </div>
-            <h3 style="margin:0 0 8px;font-family:var(--font-serif);color:var(--navy-900);">${escapeHtml(s.titulo)}</h3>
-            <p style="margin:0 0 14px;color:var(--text-secondary);">${escapeHtml(s.simulador)}</p>
+            <h3 style="margin:0 0 6px;font-family:var(--font-serif);color:var(--navy-900);">${escapeHtml(s.titulo)}</h3>
+            <p style="margin:0 0 14px;color:var(--text-secondary);font-size:14px;">${escapeHtml(s.simulador)}</p>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <a class="btn btn-primary btn-sm" href="#tema/4-4-dff/aprende">1. Aprende</a>
-              <a class="btn btn-gold btn-sm" href="#tema/4-4-dff/simula">2. Simula (Waveform)</a>
-              <a class="btn btn-secondary btn-sm" href="#tema/4-4-dff/evalua">3. Evalúa (5 reactivos)</a>
+              <a class="btn btn-primary btn-sm" href="#tema/${s.slug}/aprende">1. Aprende</a>
+              <a class="btn btn-gold btn-sm" href="#tema/${s.slug}/simula">2. Simula</a>
+              <a class="btn btn-secondary btn-sm" href="#tema/${s.slug}/evalua">3. Evalúa (${s.quizCount} reactivos)</a>
             </div>
           </article>
         `;
@@ -456,7 +383,7 @@ function renderUnitView(unitId) {
         <article class="card">
           <div class="topic-meta-row">
             <span class="badge badge-navy">Subtema ${escapeHtml(s.codigo)}</span>
-            <span class="tag-mini tag-soon">En hoja de ruta (Fase 3)</span>
+            <span class="tag-mini tag-soon">En hoja de ruta</span>
           </div>
           <h3 style="margin:0 0 6px;font-family:var(--font-serif);color:var(--navy-900);">${escapeHtml(s.titulo)}</h3>
           <p style="margin:0;font-size:14px;color:var(--text-secondary);">
@@ -487,323 +414,6 @@ function renderUnitView(unitId) {
 }
 
 // ============================================================================
-// Tema Piloto 4.4 / 4.5 — Tríada Aprende · Simula · Evalúa
-// ============================================================================
-
-function renderPilotTopic(requestedTab) {
-  if (requestedTab && ['aprende', 'simula', 'evalua'].includes(requestedTab)) {
-    activePilotTab = requestedTab;
-  }
-
-  if (activePilotTab === 'aprende' && !progress.pilot.aprendeDone) {
-    progress.pilot.aprendeDone = true;
-    saveProgress();
-  }
-
-  const m = computeMetrics();
-  topbarBreadcrumb.textContent = 'Unidad IV › Tema 4.4 / 4.5 (Piloto)';
-
-  appView.innerHTML = `
-    <section class="topic-banner">
-      <div class="topic-meta-row">
-        <span class="badge badge-navy">Unidad IV · Subtemas 4.4 / 4.5</span>
-        <span class="badge badge-pilot">★ Tema Piloto</span>
-        <span id="pilot-unit4-badge" class="badge badge-success">Unidad IV: ${m.unitsPercent[4]} %</span>
-      </div>
-      <h1 class="section-heading">Flip-Flop D con reset asíncrono en Verilog (<code>dff_async_rst</code>)</h1>
-      <p class="section-lead" style="margin-bottom:12px;">
-        Comprende el disparo por flanco (<code>posedge clk</code>), la prioridad inmediata del reset asíncrono y la síntesis segura con asignación no bloqueante (<code>&lt;=</code>).
-      </p>
-      <div>
-        <div class="progress-row-label">
-          <span>Progreso de la Unidad IV (Tema Piloto)</span>
-          <span id="pilot-progress-label">${m.unitsPercent[4]} %</span>
-        </div>
-        <div class="progress-track progress-track-sm" role="progressbar" aria-valuenow="${m.unitsPercent[4]}" aria-valuemin="0" aria-valuemax="100">
-          <div id="pilot-progress-bar" class="progress-fill" style="width:${m.unitsPercent[4]}%"></div>
-        </div>
-      </div>
-    </section>
-
-    <div class="triad-tabs" role="tablist" aria-label="Tríada pedagógica del tema piloto">
-      <button type="button" class="triad-tab ${activePilotTab === 'aprende' ? 'active' : ''}" data-tab="aprende" role="tab" aria-selected="${activePilotTab === 'aprende'}">
-        <div>
-          <span class="triad-tab-title">1. Aprende</span>
-          <span class="triad-tab-sub">Teoría, módulo y testbench</span>
-        </div>
-        <span id="tab-check-aprende" class="triad-check ${progress.pilot.aprendeDone ? 'done' : ''}">
-          ${progress.pilot.aprendeDone ? '✓ Leído' : 'Pendiente'}
-        </span>
-      </button>
-
-      <button type="button" class="triad-tab ${activePilotTab === 'simula' ? 'active' : ''}" data-tab="simula" role="tab" aria-selected="${activePilotTab === 'simula'}">
-        <div>
-          <span class="triad-tab-title">2. Simula</span>
-          <span class="triad-tab-sub">Interruptores y waveform</span>
-        </div>
-        <span id="tab-check-simula" class="triad-check ${progress.pilot.simulaDone ? 'done' : ''}">
-          ${progress.pilot.simulaDone ? '✓ Probado' : 'Interactúa'}
-        </span>
-      </button>
-
-      <button type="button" class="triad-tab ${activePilotTab === 'evalua' ? 'active' : ''}" data-tab="evalua" role="tab" aria-selected="${activePilotTab === 'evalua'}">
-        <div>
-          <span class="triad-tab-title">3. Evalúa</span>
-          <span class="triad-tab-sub">5 reactivos con feedback</span>
-        </div>
-        <span id="tab-check-evalua" class="triad-check ${m.correctCount === m.totalQuiz ? 'done' : ''}">
-          ${m.correctCount} / ${m.totalQuiz}
-        </span>
-      </button>
-    </div>
-
-    <div id="pilot-tab-panel" role="tabpanel"></div>
-  `;
-
-  appView.querySelectorAll('.triad-tab').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const nextTab = btn.dataset.tab;
-      if (nextTab === activePilotTab) return;
-      window.location.hash = `#tema/4-4-dff/${nextTab}`;
-    });
-  });
-
-  renderPilotTabContent();
-}
-
-function refreshPilotProgressUI() {
-  const m = computeMetrics();
-  const badge = document.getElementById('pilot-unit4-badge');
-  const label = document.getElementById('pilot-progress-label');
-  const bar = document.getElementById('pilot-progress-bar');
-  const checkAprende = document.getElementById('tab-check-aprende');
-  const checkSimula = document.getElementById('tab-check-simula');
-  const checkEvalua = document.getElementById('tab-check-evalua');
-
-  if (badge) badge.textContent = `Unidad IV: ${m.unitsPercent[4]} %`;
-  if (label) label.textContent = `${m.unitsPercent[4]} %`;
-  if (bar) bar.style.width = `${m.unitsPercent[4]}%`;
-  if (checkAprende) {
-    checkAprende.textContent = progress.pilot.aprendeDone ? '✓ Leído' : 'Pendiente';
-    checkAprende.classList.toggle('done', progress.pilot.aprendeDone);
-  }
-  if (checkSimula) {
-    checkSimula.textContent = progress.pilot.simulaDone ? '✓ Probado' : 'Interactúa';
-    checkSimula.classList.toggle('done', progress.pilot.simulaDone);
-  }
-  if (checkEvalua) {
-    checkEvalua.textContent = `${m.correctCount} / ${m.totalQuiz}`;
-    checkEvalua.classList.toggle('done', m.correctCount === m.totalQuiz);
-  }
-}
-
-function renderPilotTabContent() {
-  if (activeCleanup) {
-    activeCleanup();
-    activeCleanup = null;
-  }
-
-  const panel = document.getElementById('pilot-tab-panel');
-  if (!panel) return;
-
-  if (activePilotTab === 'aprende') {
-    panel.innerHTML = `
-      <div class="card">
-        <span class="badge badge-aprende" style="margin-bottom:10px;">Aprende · Fundamento teórico y Verilog-2001</span>
-        <h2 class="section-heading">¿Cómo opera un Flip-Flop D con reset asíncrono?</h2>
-        <p class="section-lead">
-          El Flip-Flop tipo D (<em>Data / Delay</em>) almacena 1 bit y actualiza su salida <code>Q</code> con el valor de <code>D</code>
-          <strong>únicamente</strong> en el instante del flanco ascendente de reloj (<code>posedge clk</code>).
-          Cuando cuenta con <strong>reset asíncrono</strong>, una señal de reinicio (<code>rst</code> activo en alto o <code>rst_n</code> activo en bajo)
-          fuerza <code>Q = 0</code> de inmediato, sin esperar al reloj.
-        </p>
-
-        <div class="concept-grid">
-          <div class="concept-box">
-            <h4>Disparo por flanco vs. Latch</h4>
-            <p>
-              Un <em>latch</em> D es transparente mientras <code>EN = 1</code>. Un <strong>Flip-Flop D</strong> solo muestrea <code>D</code>
-              en la transición <code>0 → 1</code> de <code>clk</code>, ignorando cambios posteriores hasta el siguiente flanco.
-            </p>
-          </div>
-          <div class="concept-box">
-            <h4>Prioridad del reset asíncrono</h4>
-            <p>
-              Al incluir <code>or posedge rst</code> (o <code>or negedge rst_n</code>) en la lista de sensibilidad,
-              el circuito responde de inmediato para garantizar un estado inicial conocido al encender la FPGA.
-            </p>
-          </div>
-          <div class="concept-box">
-            <h4>Asignación no bloqueante (<code>&lt;=</code>)</h4>
-            <p>
-              En bloques secuenciales sincronizados por flanco siempre se usa <code>&lt;=</code> para modelar transferencias
-              simultáneas entre registros y evitar condiciones de carrera en simulación y síntesis.
-            </p>
-          </div>
-          <div class="concept-box">
-            <h4>Restricciones temporales (<code>t_su</code> y <code>t_h</code>)</h4>
-            <p>
-              En hardware real, <code>D</code> debe permanecer estable un tiempo mínimo antes del flanco (<em>setup</em>)
-              y después del flanco (<em>hold</em>) para evitar estados metaestables.
-            </p>
-          </div>
-        </div>
-
-        <h3 style="margin:20px 0 8px;color:var(--navy-900);">Módulo Verilog-2001 sintetizable (<code>dff_async_rst</code>)</h3>
-        ${renderCodeBlock(VERILOG_PILOT.moduleFilename, VERILOG_PILOT.moduleCode, 'copy-mod')}
-
-        <div class="callout">
-          <strong>Variante activa en bajo (<code>rst_n</code>):</strong> muchas tarjetas FPGA (como Digilent Nexys/Basys)
-          entregan señales de reinicio activas en bajo. En ese caso, sustituye la lista de sensibilidad por
-          <code>always @(posedge clk or negedge rst_n)</code> y la condición por <code>if (!rst_n)</code>.
-        </div>
-
-        <details style="margin:12px 0 20px;">
-          <summary style="cursor:pointer;font-weight:600;color:var(--navy-700);">
-            Ver variante equivalente con reset activo en bajo (<code>dff_async_rst_n</code>)
-          </summary>
-          ${renderCodeBlock('dff_async_rst_n.v', VERILOG_PILOT.activeLowSnippet, 'copy-mod-low')}
-        </details>
-
-        <h3 style="margin:20px 0 8px;color:var(--navy-900);">Banco de pruebas auto-verificable (<em>Testbench</em>)</h3>
-        <p style="margin:0 0 10px;color:var(--text-secondary);font-size:14px;">
-          Copia ambos archivos y simúlalos con Icarus Verilog (<code>iverilog -g2001 -Wall -o sim.vvp dff_async_rst.v tb_dff_async_rst.v &amp;&amp; vvp sim.vvp</code>)
-          para comprobar reset inicial, captura en <code>posedge clk</code>, rechazo de cambios fuera de flanco y reset a mitad de ciclo:
-        </p>
-        ${renderCodeBlock(VERILOG_PILOT.testbenchFilename, VERILOG_PILOT.testbenchCode, 'copy-tb')}
-
-        <div class="callout callout-warn">
-          <strong>Siguiente paso:</strong> abre la pestaña <a href="#tema/4-4-dff/simula"><strong>2. Simula</strong></a> para
-          accionar los interruptores <code>D</code>, <code>CLK</code> y <code>RST</code>/<code>RST_n</code> y observar el diagrama de tiempo en vivo.
-        </div>
-      </div>
-    `;
-
-    wireCopyButtons(panel);
-    return;
-  }
-
-  if (activePilotTab === 'simula') {
-    const simInstance = mountDffSimulator(panel, {
-      onInteract() {
-        if (!progress.pilot.simulaDone) {
-          progress.pilot.simulaDone = true;
-          saveProgress();
-          refreshPilotProgressUI();
-        }
-      },
-    });
-    activeCleanup = () => simInstance.destroy();
-    return;
-  }
-
-  if (activePilotTab === 'evalua') {
-    renderPilotQuiz(panel);
-  }
-}
-
-function renderPilotQuiz(panel) {
-  const m = computeMetrics();
-  const answers = progress.pilot.quizAnswers || {};
-  const letters = ['A', 'B', 'C', 'D'];
-
-  const questionsHtml = PILOT_QUIZ.map((q, idx) => {
-    const hasAnswered = Object.prototype.hasOwnProperty.call(answers, q.id);
-    const chosen = hasAnswered ? answers[q.id] : null;
-    const isCorrect = hasAnswered && chosen === q.correcta;
-
-    const optionsHtml = q.opciones
-      .map((opt, optIdx) => {
-        let cls = '';
-        if (hasAnswered) {
-          if (optIdx === chosen && isCorrect) cls = 'selected-correct';
-          else if (optIdx === chosen && !isCorrect) cls = 'selected-wrong';
-          else if (optIdx === q.correcta) cls = 'reveal-correct';
-        }
-        return `
-          <button
-            type="button"
-            class="quiz-option-btn ${cls}"
-            data-qid="${q.id}"
-            data-opt="${optIdx}"
-          >
-            <span class="quiz-opt-letter">${letters[optIdx]}</span>
-            <span>${escapeHtml(opt)}</span>
-          </button>
-        `;
-      })
-      .join('');
-
-    const feedbackHtml = hasAnswered
-      ? `
-        <div class="quiz-feedback ${isCorrect ? 'correct' : 'wrong'}" role="status">
-          <strong>${isCorrect ? '✓ Respuesta correcta.' : '✕ Respuesta incorrecta.'}</strong>
-          ${escapeHtml(q.explicacion)}
-        </div>
-      `
-      : '';
-
-    return `
-      <article class="quiz-question-card">
-        <div class="quiz-q-header">
-          <span class="quiz-q-num">Reactivo ${idx + 1} de ${PILOT_QUIZ.length}</span>
-          ${
-            hasAnswered
-              ? `<span class="badge ${isCorrect ? 'badge-success' : 'badge-evalua'}">${
-                  isCorrect ? 'Aprobado' : 'Revisar'
-                }</span>`
-              : `<span class="tag-mini tag-soon">Sin responder</span>`
-          }
-        </div>
-        <p class="quiz-q-text">${escapeHtml(q.pregunta)}</p>
-        <div class="quiz-options">${optionsHtml}</div>
-        ${feedbackHtml}
-      </article>
-    `;
-  }).join('');
-
-  panel.innerHTML = `
-    <div class="quiz-summary-bar">
-      <div>
-        <span class="badge badge-evalua" style="margin-bottom:6px;">Evalúa · Verificación inmediata</span>
-        <h2 style="margin:0;font-family:var(--font-serif);font-size:21px;color:var(--navy-900);">
-          Aciertos: ${m.correctCount} de ${m.totalQuiz} (${Math.round((m.correctCount / m.totalQuiz) * 100)} %)
-        </h2>
-        <p style="margin:3px 0 0;font-size:13.5px;color:var(--text-secondary);">
-          Cada reactivo correcto actualiza automáticamente tu avance en <code>localStorage</code> y en la barra de la Unidad IV.
-        </p>
-      </div>
-      <button id="quiz-retry-btn" type="button" class="btn btn-secondary btn-sm">
-        ↺ Limpiar respuestas del cuestionario
-      </button>
-    </div>
-
-    ${questionsHtml}
-  `;
-
-  panel.querySelectorAll('.quiz-option-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const qid = btn.dataset.qid;
-      const optIdx = Number(btn.dataset.opt);
-      progress.pilot.quizAnswers[qid] = optIdx;
-      saveProgress();
-      refreshPilotProgressUI();
-      renderPilotQuiz(panel);
-    });
-  });
-
-  const retryBtn = panel.querySelector('#quiz-retry-btn');
-  if (retryBtn) {
-    retryBtn.addEventListener('click', () => {
-      progress.pilot.quizAnswers = {};
-      saveProgress();
-      refreshPilotProgressUI();
-      renderPilotQuiz(panel);
-    });
-  }
-}
-
-// ============================================================================
 // Prácticas oficiales (1 a 9)
 // ============================================================================
 
@@ -827,8 +437,9 @@ function renderPracticas() {
       <p style="margin:0;font-size:13.8px;color:var(--text-secondary);">${escapeHtml(p.estacion)}</p>
       ${
         p.disponible && p.route
-          ? `<div style="margin-top:auto;padding-top:8px;">
-              <a class="btn btn-primary btn-sm" href="${p.route}">Abrir estación interactiva →</a>
+          ? `<div style="margin-top:auto;padding-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+              <a class="btn btn-primary btn-sm" href="${p.route}">Flip-Flop D (4.4 / 4.5) →</a>
+              <a class="btn btn-secondary btn-sm" href="#tema/4-3-latches">Latches (4.3)</a>
             </div>`
           : ''
       }
@@ -840,7 +451,7 @@ function renderPracticas() {
       <h1 class="section-heading">Prácticas oficiales de laboratorio (1 a 9)</h1>
       <p class="section-lead" style="margin-bottom:0;">
         Catálogo oficial del programa de Fundamentos de Diseño Digital (ESCOM-IPN, 27 horas prácticas).
-        La <strong>Práctica 9</strong> ya cuenta con la estación piloto interactiva del Flip-Flop D con reset asíncrono.
+        La <strong>Práctica 9</strong> enlaza directamente con las estaciones interactivas de la Unidad IV.
       </p>
     </section>
 
@@ -889,7 +500,7 @@ async function renderGlosario() {
             id="glossary-search"
             class="search-input"
             type="search"
-            placeholder="Buscar término (ej. Flip-Flop, Karnaugh, Verilog, Shannon...)"
+            placeholder="Buscar término (ej. Flip-Flop, 555, Latch, Karnaugh, Verilog...)"
             value="${escapeAttr(glossaryState.query)}"
             aria-label="Buscar en el glosario"
           />
@@ -931,7 +542,6 @@ async function renderGlosario() {
       <div class="empty-state">
         <p style="margin:0 0 8px;"><strong>No fue posible leer <code>./data/glosario.json</code>.</strong></p>
         <p style="margin:0;font-size:13.5px;">
-          Si abriste <code>index.html</code> directamente con <code>file://</code>, el navegador bloquea <code>fetch()</code> por seguridad.
           Ejecuta un servidor local (<code>python3 -m http.server 8080</code>) y abre <code>http://localhost:8080</code>.
         </p>
         <p style="margin:8px 0 0;font-size:12px;color:var(--text-muted);">${escapeHtml(err.message)}</p>
@@ -970,9 +580,7 @@ async function renderGlosario() {
       <div class="glossary-grid">
         ${filtered
           .map((item) => {
-            const isPilotTopic =
-              item.unidad === 4 &&
-              (item.tema_relacionado.startsWith('4.4') || item.tema_relacionado.startsWith('4.5'));
+            const topicHref = getRouteForGlossaryTopic(item.tema_relacionado);
             return `
               <article class="glossary-card">
                 <div class="glossary-card-top">
@@ -982,11 +590,7 @@ async function renderGlosario() {
                 <p class="glossary-def">${escapeHtml(item.definicion)}</p>
                 <div class="glossary-topic">
                   Tema: <strong>${escapeHtml(item.tema_relacionado)}</strong>
-                  ${
-                    isPilotTopic
-                      ? ` · <a href="#tema/4-4-dff"><strong>Abrir Tema Piloto →</strong></a>`
-                      : ''
-                  }
+                  ${topicHref ? ` · <a href="${topicHref}"><strong>Ir al tema →</strong></a>` : ''}
                 </div>
               </article>
             `;
@@ -1022,82 +626,8 @@ async function renderGlosario() {
 }
 
 // ============================================================================
-// Utilidades de código Verilog, resaltado y copiado
+// Utilidades y enrutador por hash
 // ============================================================================
-
-function highlightVerilog(code) {
-  const tokenRegex =
-    /(\/\/[^\n]*|"[^"]*"|\b\d+'[bBhHdDoO][0-9a-fA-FxXzZ_]+\b|`[a-zA-Z_]\w*|\$[a-zA-Z_]\w*|\b(?:module|endmodule|input|output|inout|wire|reg|integer|always|initial|begin|end|if|else|posedge|negedge|or|assign|parameter|localparam)\b)/g;
-
-  let result = '';
-  let lastIndex = 0;
-
-  for (const match of code.matchAll(tokenRegex)) {
-    const idx = match.index ?? 0;
-    result += escapeHtml(code.slice(lastIndex, idx));
-    const tok = match[0];
-
-    if (tok.startsWith('//')) {
-      result += `<span class="tok-cmt">${escapeHtml(tok)}</span>`;
-    } else if (tok.startsWith('"')) {
-      result += `<span class="tok-str">${escapeHtml(tok)}</span>`;
-    } else if (tok.startsWith('$') || tok.startsWith('`')) {
-      result += `<span class="tok-sys">${escapeHtml(tok)}</span>`;
-    } else if (/^\d+'/.test(tok)) {
-      result += `<span class="tok-num">${escapeHtml(tok)}</span>`;
-    } else {
-      result += `<span class="tok-kw">${escapeHtml(tok)}</span>`;
-    }
-    lastIndex = idx + tok.length;
-  }
-
-  result += escapeHtml(code.slice(lastIndex));
-  return result;
-}
-
-function renderCodeBlock(filename, rawCode, id) {
-  return `
-    <div class="code-card">
-      <div class="code-header">
-        <span class="code-filename">${escapeHtml(filename)}</span>
-        <button type="button" class="copy-btn" data-copy-target="${id}">Copiar código</button>
-      </div>
-      <pre class="code-pre"><code id="${id}">${highlightVerilog(rawCode)}</code></pre>
-      <textarea data-raw-for="${id}" hidden readonly>${escapeHtml(rawCode)}</textarea>
-    </div>
-  `;
-}
-
-function wireCopyButtons(root) {
-  root.querySelectorAll('.copy-btn[data-copy-target]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const targetId = btn.dataset.copyTarget;
-      const rawEl = root.querySelector(`textarea[data-raw-for="${targetId}"]`);
-      const text = rawEl ? rawEl.value : '';
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(text);
-        } else {
-          const temp = document.createElement('textarea');
-          temp.value = text;
-          document.body.appendChild(temp);
-          temp.select();
-          document.execCommand('copy');
-          temp.remove();
-        }
-        const original = btn.textContent;
-        btn.textContent = '✓ Copiado';
-        btn.classList.add('copied');
-        setTimeout(() => {
-          btn.textContent = original;
-          btn.classList.remove('copied');
-        }, 1800);
-      } catch {
-        btn.textContent = 'No se pudo copiar';
-      }
-    });
-  });
-}
 
 function escapeHtml(text) {
   return String(text ?? '')
@@ -1110,11 +640,7 @@ function escapeAttr(text) {
   return escapeHtml(text).replaceAll('"', '&quot;');
 }
 
-// ============================================================================
-// Enrutador por hash
-// ============================================================================
-
-function route() {
+async function route() {
   if (activeCleanup) {
     activeCleanup();
     activeCleanup = null;
@@ -1128,12 +654,26 @@ function route() {
     renderPortada();
   } else if (head === 'unidad' && parts[1]) {
     renderUnitView(Number(parts[1]));
-  } else if (head === 'tema' && parts[1] === '4-4-dff') {
-    renderPilotTopic(parts[2] || activePilotTab);
+  } else if (head === 'tema' && parts[1]) {
+    const meta = getTopicMetaBySlug(parts[1]);
+    if (meta) {
+      topbarBreadcrumb.textContent = `Unidad ${meta.unitRoman} › Tema ${meta.codigo}`;
+      await renderModularTopic({
+        container: appView,
+        topicMeta: meta,
+        requestedTab: parts[2] || 'aprende',
+        onProgressChange: updateProgressChrome,
+        onRegisterCleanup(fn) {
+          activeCleanup = fn;
+        },
+      });
+    } else {
+      renderPortada();
+    }
   } else if (head === 'practicas') {
     renderPracticas();
   } else if (head === 'glosario') {
-    renderGlosario();
+    await renderGlosario();
   } else {
     renderPortada();
   }
@@ -1148,6 +688,5 @@ function route() {
 
 window.addEventListener('hashchange', route);
 
-// Inicialización
 updateProgressChrome();
 route();

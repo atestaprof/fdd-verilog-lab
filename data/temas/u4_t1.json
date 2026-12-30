@@ -1,0 +1,123 @@
+{
+  "slug": "4-1-multivibradores",
+  "unitId": 4,
+  "unitRoman": "IV",
+  "codigo": "4.1",
+  "titulo": "Multivibradores en configuración monoestable, biestable y astable",
+  "subtitulo": "Diferencia los tres circuitos regenerativos según sus estados estables, mecanismo de disparo y forma de onda de salida.",
+  "badge": "Unidad IV · Subtema 4.1",
+  "simulatorId": "multivibrator",
+  "prevRoute": null,
+  "nextRoute": {
+    "label": "4.2 Temporizador 555",
+    "href": "#tema/4-2-timer-555"
+  },
+  "aprende": {
+    "eyebrow": "Aprende · Clasificación y operación temporal",
+    "heading": "¿Qué es un multivibrador y cómo se clasifican sus tres configuraciones?",
+    "lead": "Un multivibrador es un circuito secuencial regenerativo con realimentación positiva cuya salida conmuta bruscamente entre dos niveles lógicos (0 y 1). Según el número de estados estables que puede mantener indefinidamente, se clasifica en monoestable, biestable y astable.",
+    "concepts": [
+      {
+        "title": "Monoestable (One-Shot · 1 estado estable)",
+        "text": "Permanece en reposo (Q = 0) hasta recibir un pulso de disparo (TRIGGER). En ese instante pasa a su estado cuasiestable (Q = 1) durante un tiempo fijo T determinado por una red RC y regresa automáticamente a reposo."
+      },
+      {
+        "title": "Biestable (2 estados estables)",
+        "text": "Puede conservar indefinidamente tanto Q = 0 como Q = 1 sin depender de redes RC. Solo cambia de estado al recibir una señal externa de disparo (SET, RESET o pulso de conmutación). Es la base física de latches y flip-flops."
+      },
+      {
+        "title": "Astable (Oscilador libre · 0 estados estables)",
+        "text": "No tiene ningún estado estable: alterna de forma autónoma y periódica entre 0 y 1 generando una onda cuadrada continua caracterizada por su periodo T, frecuencia f = 1/T y ciclo de trabajo (duty cycle)."
+      },
+      {
+        "title": "Papel en sistemas digitales",
+        "text": "Los monoestables eliminan rebotes y generan retardos calibrados; los biestables almacenan bits de memoria; y los astables suministran la señal de reloj (CLK) que sincroniza circuitos secuenciales."
+      }
+    ],
+    "svgDiagram": "multivibrator-modes",
+    "tables": [
+      {
+        "title": "Comparativa de las tres configuraciones de multivibradores",
+        "subtitle": "Relación entre estados estables, tipo de disparo, comportamiento de salida y aplicaciones en diseño digital.",
+        "headers": [
+          "Configuración",
+          "Estados estables",
+          "Requiere TRIGGER",
+          "Comportamiento de Q",
+          "Aplicaciones típicas"
+        ],
+        "rows": [
+          [
+            "Monoestable",
+            "1 estable + 1 cuasiestable",
+            "Sí (cada pulso)",
+            "Genera un pulso único de duración fija T",
+            "Antirrebote (debounce), temporizadores, conformación de pulsos"
+          ],
+          [
+            "Biestable",
+            "2 estados estables (0 y 1)",
+            "Sí (para cambiar estado)",
+            "Retiene indefinidamente 0 o 1 hasta nuevo disparo",
+            "Latches, Flip-Flops, registros, celdas de memoria de 1 bit"
+          ],
+          [
+            "Astable",
+            "0 estados estables",
+            "No (oscilación libre)",
+            "Onda cuadrada periódica continua (periodo T, f = 1/T)",
+            "Generadores de reloj (CLK), bases de tiempo, parpadeo de LEDs"
+          ]
+        ]
+      }
+    ],
+    "callouts": [
+      {
+        "kind": "info",
+        "html": "<strong>Regla nemotécnica rápida:</strong> <em>Mono</em> = 1 estado estable (un pulso por disparo); <em>Bi</em> = 2 estados estables (memoria de 1 bit); <em>A-</em> (sin) = 0 estados estables (reloj continuo)."
+      }
+    ],
+    "nextStep": {
+      "tab": "simula",
+      "text": "Experimenta en la estación Simula cambiando entre Monoestable, Biestable y Astable, envía pulsos TRIGGER y observa el cronograma en tiempo real."
+    }
+  },
+  "evalua": [
+    {
+      "id": "u4t1-q1-stable-states",
+      "pregunta": "¿Cuál de las tres configuraciones de multivibrador posee exactamente DOS estados estables y constituye la base de latches y flip-flops?",
+      "opciones": [
+        "Multivibrador monoestable",
+        "Multivibrador biestable",
+        "Multivibrador astable",
+        "Oscilador RC de disparo único"
+      ],
+      "correcta": 1,
+      "explicacion": "El multivibrador biestable mantiene indefinidamente cualquiera de sus dos estados estables (Q = 0 o Q = 1) hasta recibir una señal de disparo, por lo que funciona como elemento básico de memoria de 1 bit."
+    },
+    {
+      "id": "u4t1-q2-monoestable",
+      "pregunta": "Necesitas eliminar el rebote mecánico de un botón pulsador generando un único pulso limpio de 50 ms cada vez que se presiona. ¿Qué configuración debes elegir?",
+      "opciones": [
+        "Astable, porque oscila continuamente sin necesitar disparo.",
+        "Biestable, porque alterna entre 0 y 1 en cada rebote.",
+        "Monoestable (one-shot), porque ante un disparo produce un solo pulso de duración fija T y luego vuelve a su estado estable.",
+        "Astable con ciclo de trabajo del 50 %."
+      ],
+      "correcta": 2,
+      "explicacion": "El multivibrador monoestable tiene un estado estable y uno cuasiestable de duración T definida por una red RC: tras dispararse permanece en alto exactamente durante T, absorbiendo los rebotes del interruptor."
+    },
+    {
+      "id": "u4t1-q3-astable-freq",
+      "pregunta": "Un multivibrador astable genera una señal cuadrada cuyo tiempo en alto es tH = 15 ms y cuyo tiempo en bajo es tL = 5 ms. ¿Cuál es su frecuencia f y su ciclo de trabajo D?",
+      "opciones": [
+        "f = 50 Hz y D = 75 %",
+        "f = 20 Hz y D = 25 %",
+        "f = 100 Hz y D = 50 %",
+        "f = 50 Hz y D = 25 %"
+      ],
+      "correcta": 0,
+      "explicacion": "El periodo total es T = tH + tL = 15 ms + 5 ms = 20 ms (0.02 s), por lo que f = 1 / 0.02 s = 50 Hz. El ciclo de trabajo es D = (tH / T) × 100 % = (15 / 20) × 100 % = 75 %."
+    }
+  ]
+}

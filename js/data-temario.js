@@ -1,6 +1,6 @@
 /**
- * Datos estructurados del programa oficial (ESCOM-IPN, Plan 2020)
- * Sincronizados con docs/TEMARIO.md
+ * Catálogo maestro del programa oficial (ESCOM-IPN, Plan 2020)
+ * El contenido detallado de cada tema activo vive en ./data/temas/*.json
  */
 
 export const UNITS = [
@@ -142,29 +142,44 @@ export const UNITS = [
     subtemas: [
       {
         codigo: '4.1',
+        slug: '4-1-multivibradores',
         titulo: 'Multivibradores monoestable, biestable y astable',
-        simulador: 'Cronograma interactivo por modo de operación',
-        disponible: false,
+        simulador: 'Selector de modo, botón TRIGGER y forma de onda en vivo',
+        disponible: true,
+        route: '#tema/4-1-multivibradores',
+        dataFile: './data/temas/u4_t1.json',
+        quizCount: 3,
       },
       {
         codigo: '4.2',
+        slug: '4-2-timer-555',
         titulo: 'Configuraciones Monoestable y Astable del Temporizador 555',
-        simulador: 'Calculadora y gráfica de voltaje Vc(t) / Vout(t)',
-        disponible: false,
+        simulador: 'Calculadora RC con sliders (R1, R2, C) y gráfica Vc(t) / Vout(t)',
+        disponible: true,
+        route: '#tema/4-2-timer-555',
+        dataFile: './data/temas/u4_t2.json',
+        quizCount: 3,
       },
       {
         codigo: '4.3',
+        slug: '4-3-latches',
         titulo: 'Elementos de memoria tipo Latch SR, JK, T y D',
-        simulador: 'Ventana de transparencia y estado prohibido',
-        disponible: false,
+        simulador: 'Selector SR/JK/T/D, habilitación EN, tabla de estado y waveform',
+        disponible: true,
+        route: '#tema/4-3-latches',
+        dataFile: './data/temas/u4_t3.json',
+        quizCount: 4,
       },
       {
         codigo: '4.4 / 4.5',
+        slug: '4-4-dff',
         titulo: 'Flip-Flop D con reset asíncrono en Verilog',
         simulador: 'Estación interactiva con controles, tabla de estado y waveform en vivo',
         disponible: true,
         isPilot: true,
         route: '#tema/4-4-dff',
+        dataFile: './data/temas/u4_t4.json',
+        quizCount: 5,
       },
     ],
   },
@@ -231,191 +246,34 @@ export const PRACTICAS = [
     numero: 9,
     titulo: 'Elementos de memoria tipo Flip-Flop SR, JK, T y D en PLD',
     unidades: 'U. II, IV',
-    estacion: 'Estación piloto: Flip-Flop D con reset asíncrono en Verilog, cronograma y verificación (Temas 4.4 / 4.5).',
+    estacion: 'Estación completa de Unidad IV: Latches (4.3) y Flip-Flop D con reset asíncrono en Verilog (4.4 / 4.5).',
     disponible: true,
     isPilot: true,
     route: '#tema/4-4-dff',
   },
 ];
 
-export const VERILOG_PILOT = {
-  moduleFilename: 'dff_async_rst.v',
-  moduleCode: `module dff_async_rst (
-    input  wire clk,
-    input  wire rst,   // Reset asincrono activo en alto
-    input  wire d,
-    output reg  q
-);
-    always @(posedge clk or posedge rst) begin
-        if (rst)
-            q <= 1'b0;
-        else
-            q <= d;
-    end
-endmodule`,
-  activeLowSnippet: `module dff_async_rst_n (
-    input  wire clk,
-    input  wire rst_n, // Reset asincrono activo en bajo
-    input  wire d,
-    output reg  q
-);
-    always @(posedge clk or negedge rst_n) begin
-        if (!rst_n)
-            q <= 1'b0;
-        else
-            q <= d;
-    end
-endmodule`,
-  testbenchFilename: 'tb_dff_async_rst.v',
-  testbenchCode: `\`timescale 1ns/1ps
+export function getAvailableTopics() {
+  const list = [];
+  UNITS.forEach((u) => {
+    u.subtemas.forEach((s) => {
+      if (s.disponible && s.slug) {
+        list.push({ ...s, unitId: u.id, unitRoman: u.roman });
+      }
+    });
+  });
+  return list;
+}
 
-module tb_dff_async_rst;
-    reg  clk;
-    reg  rst;
-    reg  d;
-    wire q;
-    integer errors;
+export function getTopicMetaBySlug(slug) {
+  return getAvailableTopics().find((t) => t.slug === slug) || null;
+}
 
-    // Instanciacion por nombre (Verilog-2001)
-    dff_async_rst dut (
-        .clk (clk),
-        .rst (rst),
-        .d   (d),
-        .q   (q)
-    );
-
-    // Reloj de 100 MHz (periodo = 10 ns)
-    initial clk = 1'b0;
-    always #5 clk = ~clk;
-
-    initial begin
-        $dumpfile("dff_async_rst.vcd");
-        $dumpvars(0, tb_dff_async_rst);
-
-        errors = 0;
-        rst = 1'b1;
-        d   = 1'b1;
-
-        // 1. Verificar reset asincrono inmediato sin esperar reloj
-        #2;
-        if (q !== 1'b0) begin
-            $display("ERROR [t=%0t]: se esperaba q=0 tras reset asincrono, obtuvo %b", $time, q);
-            errors = errors + 1;
-        end
-
-        // 2. Liberar reset y capturar d=1 en el siguiente flanco ascendente
-        rst = 1'b0;
-        @(posedge clk);
-        #1;
-        if (q !== 1'b1) begin
-            $display("ERROR [t=%0t]: se esperaba q=1 tras posedge clk con d=1, obtuvo %b", $time, q);
-            errors = errors + 1;
-        end
-
-        // 3. Cambiar d=0 fuera del flanco: q debe conservar 1 hasta el proximo posedge
-        #2 d = 1'b0;
-        #1;
-        if (q !== 1'b1) begin
-            $display("ERROR [t=%0t]: q cambio sin flanco de reloj (comportamiento de latch)", $time);
-            errors = errors + 1;
-        end
-
-        // 4. Activar reset asincrono a mitad de ciclo (con clk=0)
-        #3 rst = 1'b1;
-        #1;
-        if (q !== 1'b0) begin
-            $display("ERROR [t=%0t]: reset asincrono no limpio q de inmediato", $time);
-            errors = errors + 1;
-        end
-
-        // 5. Liberar reset y confirmar captura de d=0 en posedge clk
-        #2 rst = 1'b0;
-        @(posedge clk);
-        #1;
-        if (q !== 1'b0) begin
-            $display("ERROR [t=%0t]: se esperaba q=0 con d=0, obtuvo %b", $time, q);
-            errors = errors + 1;
-        end
-
-        if (errors == 0)
-            $display("PASS: Todas las pruebas de dff_async_rst aprobadas (0 errores).");
-        else
-            $display("FAIL: Se detectaron %0d errores.", errors);
-
-        $finish;
-    end
-endmodule`,
-};
-
-export const PILOT_QUIZ = [
-  {
-    id: 'q1-async-priority',
-    pregunta:
-      'En el módulo dff_async_rst (reset activo en alto), si Q = 1, D = 1 y CLK = 0 (entre flancos), y en ese instante RST cambia de 0 a 1, ¿qué ocurre con la salida Q?',
-    opciones: [
-      'Q pasa a 0 de forma inmediata, sin esperar al siguiente flanco ascendente de CLK.',
-      'Q permanece en 1 hasta que ocurra el siguiente flanco ascendente de CLK.',
-      'Q mantiene el valor de D (1) porque D tiene mayor prioridad que RST.',
-      'Q entra en estado indeterminado (x) por cambiar RST mientras CLK está en 0.',
-    ],
-    correcta: 0,
-    explicacion:
-      'Al incluir posedge rst en la lista de sensibilidad (always @(posedge clk or posedge rst)) y evaluar if (rst) primero, el reset es asíncrono y prioritario: limpia Q a 0 inmediatamente sin depender del reloj.',
-  },
-  {
-    id: 'q2-sensitivity',
-    pregunta:
-      '¿Qué encabezado always sintetiza correctamente un Flip-Flop D con reset asíncrono activo en alto (rst)?',
-    opciones: [
-      'always @(clk or rst)',
-      'always @(posedge clk)',
-      'always @(posedge clk or posedge rst)',
-      'always @(*)',
-    ],
-    correcta: 2,
-    explicacion:
-      'Para un Flip-Flop disparado por flanco ascendente con reset asíncrono activo en alto deben listarse ambos eventos de flanco: posedge clk or posedge rst. Usar solo always @(posedge clk) convierte el reset en síncrono.',
-  },
-  {
-    id: 'q3-nonblocking',
-    pregunta:
-      '¿Por qué debe utilizarse asignación no bloqueante (<=) en lugar de bloqueante (=) dentro de bloques secuenciales como always @(posedge clk or posedge rst)?',
-    opciones: [
-      'Porque el operador = no está permitido por la sintaxis de Verilog dentro de bloques always.',
-      'Porque <= evalúa primero todos los lados derechos y actualiza las salidas al final del paso de simulación, evitando condiciones de carrera entre registros en cascada.',
-      'Porque <= reduce a la mitad la frecuencia del reloj en la FPGA.',
-      'Porque <= infiere automáticamente un latch transparente para ahorrar área.',
-    ],
-    correcta: 1,
-    explicacion:
-      'La asignación no bloqueante (<=) modela fielmente el comportamiento simultáneo de los flip-flops en el flanco de reloj y evita condiciones de carrera (race conditions) cuando varios registros se conectan en cadena.',
-  },
-  {
-    id: 'q4-edge-vs-latch',
-    pregunta:
-      'Supón RST = 0 y Q = 0. Justo después de un flanco ascendente de CLK (cuando CLK todavía está en nivel alto 1), la entrada D cambia de 0 a 1. ¿Cuál será el valor de Q mientras no llegue otro flanco ascendente?',
-    opciones: [
-      'Q cambia inmediatamente a 1 porque CLK sigue en nivel alto.',
-      'Q permanece en 0, ya que un Flip-Flop D muestrea D únicamente en el flanco ascendente de CLK.',
-      'Q conmuta (toggle) cada vez que D cambia.',
-      'Q se pone en alta impedancia (z) hasta el flanco descendente.',
-    ],
-    correcta: 1,
-    explicacion:
-      'Cambiar Q mientras la habilitación está en 1 es propio de un Latch D (sensible por nivel / transparente). Un Flip-Flop D es disparado por flanco (edge-triggered): solo captura D en el instante de posedge clk.',
-  },
-  {
-    id: 'q5-active-low',
-    pregunta:
-      'Si tu tarjeta FPGA entrega un botón de reset activo en bajo llamado rst_n (se reinicia cuando rst_n = 0), ¿qué modificación es correcta en Verilog?',
-    opciones: [
-      'always @(posedge clk or posedge rst_n) con if (!rst_n) q <= 1\'b0;',
-      'always @(posedge clk or negedge rst_n) con if (!rst_n) q <= 1\'b0;',
-      'always @(negedge clk or posedge rst_n) con if (rst_n) q <= 1\'b0;',
-      'always @(posedge clk) con if (rst_n == 1\'b0) q = 1\'b0;',
-    ],
-    correcta: 1,
-    explicacion:
-      'Un reset asíncrono activo en bajo se dispara en el flanco descendente (negedge rst_n) y verifica la condición activa en bajo if (!rst_n) (o rst_n == 1\'b0) usando asignación no bloqueante <=.',
-  },
-];
+export function getRouteForGlossaryTopic(temaRelacionado) {
+  const text = String(temaRelacionado || '');
+  if (text.startsWith('4.1')) return '#tema/4-1-multivibradores';
+  if (text.startsWith('4.2')) return '#tema/4-2-timer-555';
+  if (text.startsWith('4.3')) return '#tema/4-3-latches';
+  if (text.startsWith('4.4') || text.startsWith('4.5')) return '#tema/4-4-dff';
+  return null;
+}

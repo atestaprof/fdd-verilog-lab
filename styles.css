@@ -40,7 +40,7 @@
   /* Layout y métricas */
   --topbar-h: 58px;
   --subbar-h: 30px;
-  --sidebar-w: 296px;
+  --sidebar-w: 276px;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -277,8 +277,11 @@ pre code {
 
 .app-shell {
   display: flex;
+  width: 100%;
+  max-width: 100%;
   min-height: calc(100vh - var(--topbar-h) - var(--subbar-h));
   position: relative;
+  overflow-x: clip;
 }
 
 .sidebar {
@@ -542,16 +545,20 @@ pre code {
 .content-column {
   flex: 1;
   min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
 }
 
 .main-content {
   width: 100%;
-  max-width: 1140px;
+  max-width: 1100px;
   margin: 0 auto;
-  padding: 24px 24px 44px;
+  padding: 22px clamp(14px, 2.2vw, 24px) 44px;
   flex: 1;
+  min-width: 0;
 }
 
 .main-content:focus {
@@ -564,6 +571,11 @@ pre code {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
   padding: 22px 24px;
+  min-width: 0;
+}
+
+.section-block {
+  min-width: 0;
 }
 
 .card + .card,
@@ -825,7 +837,7 @@ pre code {
 
 .units-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
   gap: 18px;
 }
 
@@ -836,6 +848,7 @@ pre code {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   box-shadow: var(--shadow-sm);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
@@ -907,6 +920,23 @@ pre code {
   border-radius: 8px;
   background: var(--bg-subtle);
   border: 1px solid var(--border);
+  min-width: 0;
+}
+
+.unit-subtopic-item > span:first-child,
+.unit-subtopic-item > a:first-child {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.unit-subtopic-item.available {
+  background: #f0f9ff;
+  border-color: #bae6fd;
+}
+
+.unit-subtopic-item.available a {
+  color: var(--navy-900);
+  font-weight: 600;
 }
 
 .unit-subtopic-item.pilot {
@@ -954,6 +984,8 @@ pre code {
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .badge-navy {
@@ -1199,6 +1231,7 @@ pre code {
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 16px 18px;
+  min-width: 0;
 }
 
 .sim-panel h3 {
@@ -1698,7 +1731,7 @@ pre code {
 
 .glossary-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   gap: 14px;
 }
 
@@ -1742,8 +1775,189 @@ pre code {
 
 .practices-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   gap: 14px;
+}
+
+/* ==========================================================================
+   Componentes adicionales Fase 4: Fórmulas, Diagramas SVG, Sliders 555 y Nav
+   ========================================================================== */
+
+.formula-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+  margin: 16px 0 20px;
+}
+
+.formula-card {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--aprende);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.formula-title {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.formula-expr {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy-900);
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  overflow-x: auto;
+}
+
+.formula-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.diagram-figure {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin: 16px 0 20px;
+}
+
+.diagram-figure svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.diagram-caption {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.slider-group {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.slider-group.is-disabled {
+  opacity: 0.5;
+}
+
+.slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy-900);
+}
+
+.slider-val {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--aprende);
+  background: var(--aprende-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.sim-range {
+  width: 100%;
+  accent-color: var(--navy-900);
+  cursor: pointer;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.metric-box {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.metric-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.metric-value {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--navy-900);
+}
+
+.sim-canvas-el {
+  display: block;
+  width: 100%;
+  height: 270px;
+}
+
+.topic-footer-nav {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.callout-danger {
+  border-left-color: var(--danger);
+  background: var(--danger-soft);
+  color: #991b1b;
+}
+
+.table-section-card {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 14px 0;
+}
+
+.table-section-card h4 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  color: var(--navy-900);
+}
+
+.table-section-card p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
 }
 
 .practice-card {

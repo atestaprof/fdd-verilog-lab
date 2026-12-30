@@ -1,0 +1,128 @@
+{
+  "slug": "4-4-dff",
+  "unitId": 4,
+  "unitRoman": "IV",
+  "codigo": "4.4 / 4.5",
+  "titulo": "Flip-Flop D con reset asíncrono en Verilog (dff_async_rst)",
+  "subtitulo": "Comprende el disparo por flanco (posedge clk), la prioridad inmediata del reset asíncrono y la síntesis segura con asignación no bloqueante (<=).",
+  "badge": "Unidad IV · Subtemas 4.4 / 4.5",
+  "isPilot": true,
+  "simulatorId": "dff",
+  "prevRoute": {
+    "label": "4.3 Latches SR, JK, T y D",
+    "href": "#tema/4-3-latches"
+  },
+  "nextRoute": null,
+  "aprende": {
+    "eyebrow": "Aprende · Fundamento teórico y Verilog-2001",
+    "heading": "¿Cómo opera un Flip-Flop D con reset asíncrono?",
+    "lead": "El Flip-Flop tipo D (Data / Delay) almacena 1 bit y actualiza su salida Q con el valor de D únicamente en el instante del flanco ascendente de reloj (posedge clk). Cuando cuenta con reset asíncrono, una señal de reinicio (rst activo en alto o rst_n activo en bajo) fuerza Q = 0 de inmediato, sin esperar al reloj.",
+    "concepts": [
+      {
+        "title": "Disparo por flanco vs. Latch",
+        "text": "Un latch D es transparente mientras EN = 1. Un Flip-Flop D solo muestrea D en la transición 0 → 1 de clk, ignorando cambios posteriores hasta el siguiente flanco."
+      },
+      {
+        "title": "Prioridad del reset asíncrono",
+        "text": "Al incluir or posedge rst (o or negedge rst_n) en la lista de sensibilidad, el circuito responde de inmediato para garantizar un estado inicial conocido al encender la FPGA."
+      },
+      {
+        "title": "Asignación no bloqueante (<=)",
+        "text": "En bloques secuenciales sincronizados por flanco siempre se usa <= para modelar transferencias simultáneas entre registros y evitar condiciones de carrera en simulación y síntesis."
+      },
+      {
+        "title": "Restricciones temporales (t_su y t_h)",
+        "text": "En hardware real, D debe permanecer estable un tiempo mínimo antes del flanco (setup) y después del flanco (hold) para evitar estados metaestables."
+      }
+    ],
+    "codeBlocks": [
+      {
+        "title": "Módulo Verilog-2001 sintetizable (dff_async_rst.v)",
+        "desc": "Estándar IEEE 1364-2001 con puertos ANSI, cero latches inferidos y reset asíncrono prioritario activo en alto.",
+        "filename": "dff_async_rst.v",
+        "code": "`timescale 1ns/1ps\n\nmodule dff_async_rst (\n    input  wire clk,\n    input  wire rst,   // Reset asincrono activo en alto\n    input  wire d,\n    output reg  q\n);\n    always @(posedge clk or posedge rst) begin\n        if (rst)\n            q <= 1'b0;\n        else\n            q <= d;\n    end\nendmodule",
+        "collapsible": false
+      },
+      {
+        "title": "Variante equivalente con reset activo en bajo (dff_async_rst_n.v)",
+        "desc": "Muchas tarjetas FPGA (como Digilent Nexys/Basys) entregan botones de reinicio activos en bajo: usa negedge rst_n e if (!rst_n).",
+        "filename": "dff_async_rst_n.v",
+        "code": "`timescale 1ns/1ps\n\nmodule dff_async_rst_n (\n    input  wire clk,\n    input  wire rst_n, // Reset asincrono activo en bajo\n    input  wire d,\n    output reg  q\n);\n    always @(posedge clk or negedge rst_n) begin\n        if (!rst_n)\n            q <= 1'b0;\n        else\n            q <= d;\n    end\nendmodule",
+        "collapsible": true
+      },
+      {
+        "title": "Banco de pruebas auto-verificable (tb_dff_async_rst.v)",
+        "desc": "Simula con Icarus Verilog: iverilog -g2001 -Wall -o sim.vvp dff_async_rst.v tb_dff_async_rst.v && vvp sim.vvp",
+        "filename": "tb_dff_async_rst.v",
+        "code": "`timescale 1ns/1ps\n\nmodule tb_dff_async_rst;\n    reg  clk;\n    reg  rst;\n    reg  d;\n    wire q;\n    integer errors;\n\n    // Instanciacion por nombre (Verilog-2001)\n    dff_async_rst dut (\n        .clk (clk),\n        .rst (rst),\n        .d   (d),\n        .q   (q)\n    );\n\n    // Reloj de 100 MHz (periodo = 10 ns)\n    initial clk = 1'b0;\n    always #5 clk = ~clk;\n\n    initial begin\n        errors = 0;\n        rst = 1'b1;\n        d   = 1'b1;\n\n        // 1. Verificar reset asincrono inmediato sin esperar reloj\n        #2;\n        if (q !== 1'b0) begin\n            $display(\"ERROR [t=%0t]: se esperaba q=0 tras reset asincrono, obtuvo %b\", $time, q);\n            errors = errors + 1;\n        end\n\n        // 2. Liberar reset y capturar d=1 en el siguiente flanco ascendente\n        rst = 1'b0;\n        @(posedge clk);\n        #1;\n        if (q !== 1'b1) begin\n            $display(\"ERROR [t=%0t]: se esperaba q=1 tras posedge clk con d=1, obtuvo %b\", $time, q);\n            errors = errors + 1;\n        end\n\n        // 3. Cambiar d=0 fuera del flanco: q debe conservar 1 hasta el proximo posedge\n        #2 d = 1'b0;\n        #1;\n        if (q !== 1'b1) begin\n            $display(\"ERROR [t=%0t]: q cambio sin flanco de reloj (comportamiento de latch)\", $time);\n            errors = errors + 1;\n        end\n\n        // 4. Activar reset asincrono a mitad de ciclo (con clk=0)\n        #3 rst = 1'b1;\n        #1;\n        if (q !== 1'b0) begin\n            $display(\"ERROR [t=%0t]: reset asincrono no limpio q de inmediato\", $time);\n            errors = errors + 1;\n        end\n\n        // 5. Liberar reset y confirmar captura de d=0 en posedge clk\n        #2 rst = 1'b0;\n        @(posedge clk);\n        #1;\n        if (q !== 1'b0) begin\n            $display(\"ERROR [t=%0t]: se esperaba q=0 con d=0, obtuvo %b\", $time, q);\n            errors = errors + 1;\n        end\n\n        if (errors == 0)\n            $display(\"PASS: Todas las pruebas de dff_async_rst aprobadas (0 errores).\");\n        else\n            $display(\"FAIL: Se detectaron %0d errores.\", errors);\n\n        $finish;\n    end\nendmodule",
+        "collapsible": false
+      }
+    ],
+    "nextStep": {
+      "tab": "simula",
+      "text": "Abre la pestaña Simula para accionar los interruptores D, CLK y RST/RST_n y observar el diagrama de tiempo en vivo."
+    }
+  },
+  "evalua": [
+    {
+      "id": "q1-async-priority",
+      "pregunta": "En el módulo dff_async_rst (reset activo en alto), si Q = 1, D = 1 y CLK = 0 (entre flancos), y en ese instante RST cambia de 0 a 1, ¿qué ocurre con la salida Q?",
+      "opciones": [
+        "Q pasa a 0 de forma inmediata, sin esperar al siguiente flanco ascendente de CLK.",
+        "Q permanece en 1 hasta que ocurra el siguiente flanco ascendente de CLK.",
+        "Q mantiene el valor de D (1) porque D tiene mayor prioridad que RST.",
+        "Q entra en estado indeterminado (x) por cambiar RST mientras CLK está en 0."
+      ],
+      "correcta": 0,
+      "explicacion": "Al incluir posedge rst en la lista de sensibilidad (always @(posedge clk or posedge rst)) y evaluar if (rst) primero, el reset es asíncrono y prioritario: limpia Q a 0 inmediatamente sin depender del reloj."
+    },
+    {
+      "id": "q2-sensitivity",
+      "pregunta": "¿Qué encabezado always sintetiza correctamente un Flip-Flop D con reset asíncrono activo en alto (rst)?",
+      "opciones": [
+        "always @(clk or rst)",
+        "always @(posedge clk)",
+        "always @(posedge clk or posedge rst)",
+        "always @(*)"
+      ],
+      "correcta": 2,
+      "explicacion": "Para un Flip-Flop disparado por flanco ascendente con reset asíncrono activo en alto deben listarse ambos eventos de flanco: posedge clk or posedge rst. Usar solo always @(posedge clk) convierte el reset en síncrono."
+    },
+    {
+      "id": "q3-nonblocking",
+      "pregunta": "¿Por qué debe utilizarse asignación no bloqueante (<=) en lugar de bloqueante (=) dentro de bloques secuenciales como always @(posedge clk or posedge rst)?",
+      "opciones": [
+        "Porque el operador = no está permitido por la sintaxis de Verilog dentro de bloques always.",
+        "Porque <= evalúa primero todos los lados derechos y actualiza las salidas al final del paso de simulación, evitando condiciones de carrera entre registros en cascada.",
+        "Porque <= reduce a la mitad la frecuencia del reloj en la FPGA.",
+        "Porque <= infiere automáticamente un latch transparente para ahorrar área."
+      ],
+      "correcta": 1,
+      "explicacion": "La asignación no bloqueante (<=) modela fielmente el comportamiento simultáneo de los flip-flops en el flanco de reloj y evita condiciones de carrera (race conditions) cuando varios registros se conectan en cadena."
+    },
+    {
+      "id": "q4-edge-vs-latch",
+      "pregunta": "Supón RST = 0 y Q = 0. Justo después de un flanco ascendente de CLK (cuando CLK todavía está en nivel alto 1), la entrada D cambia de 0 a 1. ¿Cuál será el valor de Q mientras no llegue otro flanco ascendente?",
+      "opciones": [
+        "Q cambia inmediatamente a 1 porque CLK sigue en nivel alto.",
+        "Q permanece en 0, ya que un Flip-Flop D muestrea D únicamente en el flanco ascendente de CLK.",
+        "Q conmuta (toggle) cada vez que D cambia.",
+        "Q se pone en alta impedancia (z) hasta el flanco descendente."
+      ],
+      "correcta": 1,
+      "explicacion": "Cambiar Q mientras la habilitación está en 1 es propio de un Latch D (sensible por nivel / transparente). Un Flip-Flop D es disparado por flanco (edge-triggered): solo captura D en el instante de posedge clk."
+    },
+    {
+      "id": "q5-active-low",
+      "pregunta": "Si tu tarjeta FPGA entrega un botón de reset activo en bajo llamado rst_n (se reinicia cuando rst_n = 0), ¿qué modificación es correcta en Verilog?",
+      "opciones": [
+        "always @(posedge clk or posedge rst_n) con if (!rst_n) q <= 1'b0;",
+        "always @(posedge clk or negedge rst_n) con if (!rst_n) q <= 1'b0;",
+        "always @(negedge clk or posedge rst_n) con if (rst_n) q <= 1'b0;",
+        "always @(posedge clk) con if (rst_n == 1'b0) q = 1'b0;"
+      ],
+      "correcta": 1,
+      "explicacion": "Un reset asíncrono activo en bajo se dispara en el flanco descendente (negedge rst_n) y verifica la condición activa en bajo if (!rst_n) (o rst_n == 1'b0) usando asignación no bloqueante <=."
+    }
+  ]
+}
