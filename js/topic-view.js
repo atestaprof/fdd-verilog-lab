@@ -213,6 +213,10 @@ export async function renderModularTopic({
   }
 
   const panel = container.querySelector('#topic-tab-panel');
+  panel.classList.remove('panel-enter');
+  void panel.offsetWidth;
+  panel.classList.add('panel-enter');
+
   if (activeTab === 'aprende') {
     renderAprendePanel(panel, topic);
   } else if (activeTab === 'simula') {
@@ -490,7 +494,7 @@ function renderAcademicDiagram(kind) {
 // Pestaña Evalúa
 // ============================================================================
 
-function renderEvaluaPanel(panel, topic, onUpdated) {
+function renderEvaluaPanel(panel, topic, onUpdated, justApprovedQid = null) {
   const questions = Array.isArray(topic.evalua) ? topic.evalua : [];
   const entry = getTopicProgress(topic.slug);
   const answers = entry.quizAnswers || {};
@@ -503,6 +507,7 @@ function renderEvaluaPanel(panel, topic, onUpdated) {
       const hasAnswered = Boolean(saved && typeof saved.selected === 'number');
       const chosen = hasAnswered ? saved.selected : null;
       const isCorrect = hasAnswered && chosen === q.correcta;
+      const pulseCls = justApprovedQid === q.id && isCorrect ? 'pulse-feedback' : '';
 
       const optionsHtml = q.opciones
         .map((opt, optIdx) => {
@@ -531,7 +536,7 @@ function renderEvaluaPanel(panel, topic, onUpdated) {
         : '';
 
       return `
-        <article class="quiz-question-card">
+        <article class="quiz-question-card ${pulseCls}">
           <div class="quiz-q-header">
             <span class="quiz-q-num">Reactivo ${idx + 1} de ${questions.length}</span>
             ${
@@ -575,9 +580,10 @@ function renderEvaluaPanel(panel, topic, onUpdated) {
       const optIdx = Number(btn.dataset.opt);
       const qObj = questions.find((item) => item.id === qid);
       if (!qObj) return;
-      recordQuizAnswer(topic.slug, qid, optIdx, optIdx === qObj.correcta);
+      const isRight = optIdx === qObj.correcta;
+      recordQuizAnswer(topic.slug, qid, optIdx, isRight);
       onUpdated();
-      renderEvaluaPanel(panel, topic, onUpdated);
+      renderEvaluaPanel(panel, topic, onUpdated, isRight ? qid : null);
     });
   });
 

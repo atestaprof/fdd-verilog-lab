@@ -1,6 +1,7 @@
 import { UNITS, PRACTICAS, getTopicMetaBySlug, getRouteForGlossaryTopic } from './data-temario.js';
 import { computeGlobalMetrics, resetAllProgress } from './storage.js';
 import { renderModularTopic } from './topic-view.js';
+import { initThemeMenu } from './theme.js';
 
 const appShell = document.getElementById('app-shell');
 const appView = document.getElementById('app-view');
@@ -9,6 +10,7 @@ const sidebarToggleBtn = document.getElementById('sidebar-toggle');
 const sidebarCloseBtn = document.getElementById('sidebar-close');
 const sidebarBackdrop = document.getElementById('sidebar-backdrop');
 const topbarBreadcrumb = document.getElementById('topbar-breadcrumb');
+const topbarProgressPill = document.getElementById('topbar-progress-pill');
 const topbarProgressText = document.getElementById('topbar-progress-text');
 
 const resetModal = document.getElementById('reset-modal');
@@ -18,6 +20,14 @@ const resetConfirmBtn = document.getElementById('reset-confirm-btn');
 let activeCleanup = null;
 let glossaryCache = null;
 let glossaryState = { query: '', unit: 'all' };
+let lastOverallPercent = null;
+
+function triggerPulse(el) {
+  if (!el) return;
+  el.classList.remove('pulse-feedback');
+  void el.offsetWidth;
+  el.classList.add('pulse-feedback');
+}
 
 // ============================================================================
 // Chrome global y menú lateral colapsable
@@ -26,6 +36,10 @@ let glossaryState = { query: '', unit: 'all' };
 function updateProgressChrome() {
   const m = computeGlobalMetrics();
   topbarProgressText.textContent = `Avance ${m.overallPercent} %`;
+  if (lastOverallPercent !== null && m.overallPercent > lastOverallPercent) {
+    triggerPulse(topbarProgressPill);
+  }
+  lastOverallPercent = m.overallPercent;
   renderSidebarUnits();
 }
 
@@ -102,10 +116,19 @@ function renderSidebarUnits() {
                 : `<span class="tag-mini" style="background:var(--aprende-soft);color:var(--aprende);">Activo</span>`;
         }
 
+        const subPct = tm ? tm.percent : 0;
+
         return `
           <li>
             <a class="sidebar-sublink ${s.isPilot ? 'pilot-item' : ''} ${active ? 'active' : ''}" href="${href}">
-              <span><strong>${escapeHtml(s.codigo)}</strong> ${escapeHtml(s.titulo)}</span>
+              <span class="sidebar-sublink-body">
+                <span><strong>${escapeHtml(s.codigo)}</strong> ${escapeHtml(s.titulo)}</span>
+                ${
+                  s.disponible
+                    ? `<span class="sidebar-micro-track" aria-hidden="true"><span class="sidebar-micro-fill" style="width:${subPct}%"></span></span>`
+                    : ''
+                }
+              </span>
               ${badge}
             </a>
           </li>
@@ -116,11 +139,18 @@ function renderSidebarUnits() {
     return `
       <details class="sidebar-unit" data-unit-id="${u.id}" ${isOpen ? 'open' : ''}>
         <summary>
-          <span class="sidebar-unit-left">
-            <span class="unit-roman-chip">${u.roman}</span>
-            <span>Unidad ${u.roman}</span>
+          <span class="sidebar-unit-summary-wrap">
+            <span class="sidebar-unit-summary-top">
+              <span class="sidebar-unit-left">
+                <span class="unit-roman-chip">${u.roman}</span>
+                <span>Unidad ${u.roman}</span>
+              </span>
+              <span class="sidebar-unit-pct ${pct > 0 ? 'has-progress' : ''}">${pct} %</span>
+            </span>
+            <span class="sidebar-micro-track" aria-hidden="true">
+              <span class="sidebar-micro-fill" style="width:${pct}%"></span>
+            </span>
           </span>
-          <span class="sidebar-unit-pct ${pct > 0 ? 'has-progress' : ''}">${pct} %</span>
         </summary>
         <ul class="sidebar-sublist">
           <li>
@@ -279,18 +309,33 @@ function renderPortada() {
 
       <div class="hero-visual" aria-hidden="true">
         <svg viewBox="0 0 280 175" width="100%" height="100%">
+          <defs>
+            <clipPath id="hero-wave-clip">
+              <rect x="52" y="12" width="212" height="150" rx="4" />
+            </clipPath>
+          </defs>
           <rect x="6" y="6" width="268" height="163" rx="12" fill="#0b1220" stroke="rgba(148,163,184,0.3)" />
-          <text x="20" y="28" fill="#94a3b8" font-family="monospace" font-size="10">CLK</text>
-          <polyline points="52,32 76,32 76,18 106,18 106,32 136,32 136,18 166,18 166,32 196,32 196,18 226,18 226,32 258,32" fill="none" stroke="#38bdf8" stroke-width="2" />
-          <text x="20" y="66" fill="#94a3b8" font-family="monospace" font-size="10">RST</text>
-          <polyline points="52,70 184,70 184,56 210,56 210,70 258,70" fill="none" stroke="#f87171" stroke-width="2" />
-          <text x="20" y="104" fill="#94a3b8" font-family="monospace" font-size="10">D</text>
-          <polyline points="52,108 66,108 66,94 148,94 148,108 220,108 220,94 258,94" fill="none" stroke="#fbbf24" stroke-width="2" />
-          <text x="20" y="142" fill="#94a3b8" font-family="monospace" font-size="10">Q</text>
-          <polyline points="52,146 76,146 76,132 184,132 184,146 258,146" fill="none" stroke="#34d399" stroke-width="2.4" />
-          <line x1="76" y1="16" x2="76" y2="154" stroke="rgba(56,189,248,0.4)" stroke-dasharray="3 3" />
-          <line x1="184" y1="50" x2="184" y2="154" stroke="rgba(248,113,113,0.75)" stroke-dasharray="3 3" />
-          <text x="188" y="160" fill="#fca5a5" font-family="monospace" font-size="9">async rst</text>
+          <text x="18" y="28" fill="#94a3b8" font-family="monospace" font-size="10" font-weight="700">CLK</text>
+          <text x="18" y="66" fill="#94a3b8" font-family="monospace" font-size="10" font-weight="700">RST</text>
+          <text x="18" y="104" fill="#94a3b8" font-family="monospace" font-size="10" font-weight="700">D</text>
+          <text x="18" y="142" fill="#94a3b8" font-family="monospace" font-size="10" font-weight="700">Q</text>
+
+          <g clip-path="url(#hero-wave-clip)">
+            <g class="hero-wave-track">
+              <!-- Trazas repetibles (periodo visual 120px) tipo analizador lógico -->
+              <polyline points="52,32 72,32 72,18 92,18 92,32 112,32 112,18 132,18 132,32 152,32 152,18 172,18 172,32 192,32 192,18 212,18 212,32 232,32 232,18 252,18 252,32 272,32 272,18 292,18 292,32 312,32 312,18 332,18 332,32 352,32 352,18 372,18 372,32 392,32" fill="none" stroke="var(--hero-wave-clk)" stroke-width="2" />
+              <polyline points="52,70 156,70 156,56 172,56 172,70 276,70 276,56 292,56 292,70 392,70" fill="none" stroke="#f87171" stroke-width="2" />
+              <polyline points="52,108 64,108 64,94 128,94 128,108 184,108 184,94 248,94 248,108 304,108 304,94 368,94 368,108 392,108" fill="none" stroke="#fbbf24" stroke-width="2" />
+              <polyline points="52,146 72,146 72,132 156,132 156,146 192,146 192,132 276,132 276,146 312,146 312,132 392,132" fill="none" stroke="var(--hero-wave-q)" stroke-width="2.4" />
+              <line x1="72" y1="16" x2="72" y2="154" stroke="rgba(148,163,184,0.28)" stroke-dasharray="3 3" />
+              <line x1="156" y1="50" x2="156" y2="154" stroke="rgba(248,113,113,0.65)" stroke-dasharray="3 3" />
+              <line x1="192" y1="16" x2="192" y2="154" stroke="rgba(148,163,184,0.28)" stroke-dasharray="3 3" />
+              <line x1="276" y1="50" x2="276" y2="154" stroke="rgba(248,113,113,0.65)" stroke-dasharray="3 3" />
+            </g>
+            <!-- Línea de barrido sutil del analizador lógico -->
+            <line class="hero-scanline" x1="56" y1="14" x2="56" y2="158" stroke="var(--hero-scan-color)" stroke-width="1.8" />
+          </g>
+          <text x="256" y="162" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="8.5">logic analyzer · live</text>
         </svg>
       </div>
     </section>
@@ -691,6 +736,10 @@ async function route() {
 
   renderSidebarUnits();
 
+  appView.classList.remove('view-enter');
+  void appView.offsetWidth;
+  appView.classList.add('view-enter');
+
   if (isMobileViewport()) {
     closeMobileSidebar();
   }
@@ -699,5 +748,6 @@ async function route() {
 
 window.addEventListener('hashchange', route);
 
+initThemeMenu();
 updateProgressChrome();
 route();

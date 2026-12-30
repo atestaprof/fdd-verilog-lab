@@ -5,6 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Laboratorio interactivo de Fundamentos de Diseño Digital en Verilog HDL (ESCOM-IPN). Aprende, Simula y Evalúa." />
   <title>Fundamentos de Diseño Digital (Verilog HDL) · ESCOM-IPN</title>
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('fdd_verilog_lab_prefs');
+        var p = raw ? JSON.parse(raw) : {};
+        var t = p.theme === 'sepia' || p.theme === 'dark' ? p.theme : 'light';
+        var a = p.accent === 'ipn' || p.accent === 'fpga' ? p.accent : 'escom';
+        document.documentElement.dataset.theme = t;
+        document.documentElement.dataset.accent = a;
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+        document.documentElement.dataset.accent = 'escom';
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -36,6 +51,67 @@
     </div>
 
     <div class="topbar-right">
+      <div class="theme-menu-wrap">
+        <button
+          id="theme-toggle-btn"
+          class="theme-btn"
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+          aria-controls="theme-popover"
+          title="Personalizar tema y tonalidad"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <span class="theme-btn-text">Tema</span>
+        </button>
+
+        <div id="theme-popover" class="theme-popover" role="dialog" aria-label="Configuración de apariencia" hidden>
+          <div class="theme-popover-head">
+            <span class="theme-popover-title">Apariencia</span>
+            <span id="theme-status-label" class="theme-status-chip">Claro · Azul ESCOM</span>
+          </div>
+
+          <div class="theme-group">
+            <p class="theme-group-label">Modo de vista</p>
+            <div class="theme-choice-grid" role="group" aria-label="Modo de vista">
+              <button type="button" class="theme-choice-btn active" data-set-theme="light" aria-pressed="true">
+                <span class="theme-swatch swatch-light" aria-hidden="true"></span>
+                <span>Claro</span>
+              </button>
+              <button type="button" class="theme-choice-btn" data-set-theme="sepia" aria-pressed="false">
+                <span class="theme-swatch swatch-sepia" aria-hidden="true"></span>
+                <span>Lectura</span>
+              </button>
+              <button type="button" class="theme-choice-btn" data-set-theme="dark" aria-pressed="false">
+                <span class="theme-swatch swatch-dark" aria-hidden="true"></span>
+                <span>Oscuro</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="theme-group">
+            <p class="theme-group-label">Tonalidad de acento</p>
+            <div class="theme-accent-list" role="group" aria-label="Tonalidad de acento">
+              <button type="button" class="theme-accent-btn active" data-set-accent="escom" aria-pressed="true">
+                <span class="accent-dot dot-escom" aria-hidden="true"></span>
+                <span>Azul ESCOM</span>
+              </button>
+              <button type="button" class="theme-accent-btn" data-set-accent="ipn" aria-pressed="false">
+                <span class="accent-dot dot-ipn" aria-hidden="true"></span>
+                <span>Guinda IPN</span>
+              </button>
+              <button type="button" class="theme-accent-btn" data-set-accent="fpga" aria-pressed="false">
+                <span class="accent-dot dot-fpga" aria-hidden="true"></span>
+                <span>Esmeralda FPGA</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <a href="#tema/4-4-dff" class="pilot-shortcut" title="Ir directamente al Tema Piloto 4.4 / 4.5">
         <span aria-hidden="true">★</span>
         <span>Piloto 4.4 / 4.5</span>
