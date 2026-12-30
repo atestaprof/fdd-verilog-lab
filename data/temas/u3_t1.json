@@ -1,0 +1,195 @@
+{
+  "slug": "3-1-sumador-restador",
+  "unitId": 3,
+  "unitRoman": "III",
+  "codigo": "3.1",
+  "titulo": "Circuito sumador/restador y su descripción en HDL",
+  "subtitulo": "Diseña sumadores binarios en cascada (ripple-carry) y realiza suma/resta de 4 bits en complemento a 2 con detección de acarreo y desbordamiento (overflow).",
+  "badge": "Unidad III · Subtema 3.1",
+  "simulatorId": "addsub",
+  "prevRoute": null,
+  "nextRoute": {
+    "label": "3.2 Convertidor de código",
+    "href": "#tema/3-2-convertidor-codigo"
+  },
+  "aprende": {
+    "eyebrow": "Aprende · Aritmética binaria y complemento a 2",
+    "heading": "Del medio sumador al sumador/restador de 4 bits en Verilog",
+    "lead": "Los circuitos aritméticos digitales construyen operaciones de n bits encadenando bloques elementales. Al combinar compuertas XOR controladas por la línea de modo M (sub) con un sumador de acarreo en cascada (ripple-carry), el mismo hardware ejecuta tanto A + B como A - B en complemento a 2.",
+    "concepts": [
+      {
+        "title": "Medio sumador (Half Adder)",
+        "text": "Suma dos bits A y B sin acarreo de entrada: S = A ⊕ B y Cout = A · B. Útil únicamente en el bit menos significativo (LSB) si no existe señal de resta."
+      },
+      {
+        "title": "Sumador completo (Full Adder)",
+        "text": "Acepta un acarreo de entrada Cin además de A y B: S = A ⊕ B ⊕ Cin y Cout = AB + Cin(A ⊕ B). Permite encadenar n etapas en cascada (ripple-carry)."
+      },
+      {
+        "title": "Resta en complemento a 2 con señal M (sub)",
+        "text": "Cuando M = 0, las XOR dejan pasar B sin cambios y Cin = 0 (S = A + B). Cuando M = 1, las XOR invierten cada bit de B (~B) e inyectan Cin = 1 en el LSB, calculando A + (~B) + 1 = A - B."
+      },
+      {
+        "title": "Acarreo final (Cout) vs. Desbordamiento (Overflow V)",
+        "text": "En números sin signo (0..15), Cout indica desbordamiento en suma o ausencia de préstamo en resta. En complemento a 2 con signo (-8..+7), el desbordamiento se detecta exactamente con V = C3 ⊕ C4 (cuando dos operandos del mismo signo producen un resultado de signo opuesto)."
+      }
+    ],
+    "formulas": [
+      {
+        "title": "Sumador completo · Suma",
+        "expr": "S = A ⊕ B ⊕ Cin",
+        "desc": "Paridad impar de las tres entradas binarias."
+      },
+      {
+        "title": "Sumador completo · Acarreo",
+        "expr": "Cout = (A · B) + Cin · (A ⊕ B)",
+        "desc": "Se activa cuando al menos dos entradas valen 1."
+      },
+      {
+        "title": "Complemento a 2 controlado",
+        "expr": "B_eff = B ⊕ {4{M}}  |  C0 = M",
+        "desc": "M = 0 ejecuta suma (A + B); M = 1 ejecuta resta (A - B)."
+      },
+      {
+        "title": "Bandera de Overflow con signo",
+        "expr": "V = C3 ⊕ C4",
+        "desc": "V = 1 indica que el resultado con signo excede el rango [-8, +7]."
+      }
+    ],
+    "tables": [
+      {
+        "title": "Tabla de verdad del Sumador Completo (Full Adder)",
+        "subtitle": "Comportamiento de cada una de las 4 etapas encadenadas en add_sub_4bit.",
+        "headers": [
+          "A",
+          "B",
+          "Cin",
+          "Suma (S)",
+          "Acarreo (Cout)"
+        ],
+        "rows": [
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "1",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "1",
+            "0",
+            "1"
+          ],
+          [
+            "1",
+            "0",
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "1",
+            "0",
+            "1"
+          ],
+          [
+            "1",
+            "1",
+            "0",
+            "0",
+            "1"
+          ],
+          [
+            "1",
+            "1",
+            "1",
+            "1",
+            "1"
+          ]
+        ]
+      }
+    ],
+    "codeBlocks": [
+      {
+        "title": "Módulo Verilog-2001 sintetizable (hdl/u3/add_sub_4bit.v)",
+        "desc": "Descripción jerárquica que instancia cuatro sumadores completos (full_adder) con inversión XOR controlada por sub y detección de overflow con signo (ovf).",
+        "filename": "add_sub_4bit.v",
+        "code": "`timescale 1ns/1ps\n\n// Sumador completo de 1 bit (estilo flujo de datos)\nmodule full_adder (\n    input  wire a,\n    input  wire b,\n    input  wire cin,\n    output wire s,\n    output wire cout\n);\n    assign s    = a ^ b ^ cin;\n    assign cout = (a & b) | (cin & (a ^ b));\nendmodule\n\n// Sumador/Restador de 4 bits en complemento a 2 (acarreo en cascada)\n// sub = 0 -> S = A + B\n// sub = 1 -> S = A - B = A + (~B) + 1\nmodule add_sub_4bit (\n    input  wire [3:0] a,\n    input  wire [3:0] b,\n    input  wire       sub,\n    output wire [3:0] s,\n    output wire       cout,\n    output wire       ovf\n);\n    wire [3:0] b_eff;\n    wire       c1, c2, c3;\n\n    assign b_eff = b ^ {4{sub}};\n\n    full_adder fa0 (.a(a[0]), .b(b_eff[0]), .cin(sub), .s(s[0]), .cout(c1));\n    full_adder fa1 (.a(a[1]), .b(b_eff[1]), .cin(c1),  .s(s[1]), .cout(c2));\n    full_adder fa2 (.a(a[2]), .b(b_eff[2]), .cin(c2),  .s(s[2]), .cout(c3));\n    full_adder fa3 (.a(a[3]), .b(b_eff[3]), .cin(c3),  .s(s[3]), .cout(cout));\n\n    // Desbordamiento con signo (complemento a 2): C3 XOR C4\n    assign ovf = c3 ^ cout;\nendmodule",
+        "collapsible": false
+      },
+      {
+        "title": "Testbench exhaustivo auto-verificable (hdl/u3/tb_add_sub_4bit.v)",
+        "desc": "Compila y verifica las 512 combinaciones con: iverilog -g2001 -Wall -o /tmp/sim_u3_1.vvp hdl/u3/add_sub_4bit.v hdl/u3/tb_add_sub_4bit.v && vvp /tmp/sim_u3_1.vvp",
+        "filename": "tb_add_sub_4bit.v",
+        "code": "`timescale 1ns/1ps\n\nmodule tb_add_sub_4bit;\n    reg  [3:0] a;\n    reg  [3:0] b;\n    reg        sub;\n    wire [3:0] s;\n    wire       cout;\n    wire       ovf;\n\n    integer ia, ib, isub;\n    integer errors;\n    reg [4:0] exp_sum;\n    reg [3:0] b_eff;\n    reg       exp_ovf;\n\n    add_sub_4bit dut (\n        .a    (a),\n        .b    (b),\n        .sub  (sub),\n        .s    (s),\n        .cout (cout),\n        .ovf  (ovf)\n    );\n\n    initial begin\n        errors = 0;\n\n        // Prueba exhaustiva de las 512 combinaciones (16 x 16 x 2)\n        for (isub = 0; isub < 2; isub = isub + 1) begin\n            for (ia = 0; ia < 16; ia = ia + 1) begin\n                for (ib = 0; ib < 16; ib = ib + 1) begin\n                    sub = isub[0];\n                    a   = ia[3:0];\n                    b   = ib[3:0];\n                    #1;\n\n                    b_eff   = b ^ {4{sub}};\n                    exp_sum = {1'b0, a} + {1'b0, b_eff} + {4'b0000, sub};\n                    exp_ovf = (a[3] == b_eff[3]) && (exp_sum[3] != a[3]);\n\n                    if (s !== exp_sum[3:0] || cout !== exp_sum[4] || ovf !== exp_ovf) begin\n                        $display(\"ERROR [sub=%b a=%b b=%b]: obtuvo s=%b cout=%b ovf=%b, esperaba s=%b cout=%b ovf=%b\",\n                                 sub, a, b, s, cout, ovf, exp_sum[3:0], exp_sum[4], exp_ovf);\n                        errors = errors + 1;\n                    end\n                end\n            end\n        end\n\n        if (errors == 0)\n            $display(\"PASS: Todas las 512 pruebas de add_sub_4bit aprobadas (0 errores).\");\n        else\n            $display(\"FAIL: Se detectaron %0d errores en add_sub_4bit.\", errors);\n\n        $finish;\n    end\nendmodule",
+        "collapsible": true
+      }
+    ],
+    "callouts": [
+      {
+        "kind": "info",
+        "html": "<strong>Ejemplo clásico de <em>overflow</em> en 4 bits:</strong> al sumar <code>A = 0111 (+7)</code> y <code>B = 0010 (+2)</code> con <code>M = 0</code>, se obtiene <code>S = 1001</code> (<code>9</code> sin signo, pero <code>-7</code> en CA2), con <code>C3 = 1</code>, <code>C4 = 0</code> y por tanto <code>V = 1</code>."
+      }
+    ],
+    "nextStep": {
+      "tab": "simula",
+      "text": "Prueba sumas y restas de 4 bits en la estación Simula, observa cada acarreo interno C1–C4 en el diagrama SVG y dispara casos de overflow."
+    }
+  },
+  "evalua": [
+    {
+      "id": "u3t1-q1-sub-c0",
+      "pregunta": "En un sumador/restador de 4 bits en complemento a 2 con línea de modo M (sub), ¿qué acción realiza M = 1 sobre el operando B y el acarreo inicial C0?",
+      "opciones": [
+        "Deja B intacto y fija C0 = 1.",
+        "Invierte bit a bit a B mediante compuertas XOR (~B) e inyecta C0 = 1 para formar el complemento a 2.",
+        "Desplaza B un bit a la izquierda y fija C0 = 0.",
+        "Pone B en cero y activa la bandera de overflow."
+      ],
+      "correcta": 1,
+      "explicacion": "El complemento a 2 de B es (~B) + 1. Con M = 1, cada compuerta XOR calcula B[i] ^ 1 = ~B[i] y al conectar M al acarreo inicial C0 del primer sumador completo se suma el +1."
+    },
+    {
+      "id": "u3t1-q2-overflow",
+      "pregunta": "Al ejecutar A = 4'b0111 (+7) más B = 4'b0010 (+2) en modo suma (M = 0) con interpretación con signo de 4 bits (rango -8 a +7), ¿cuáles son S, Cout y la bandera de overflow V?",
+      "opciones": [
+        "S = 4'b1001, Cout = 0, V = 1",
+        "S = 4'b1001, Cout = 1, V = 0",
+        "S = 4'b0101, Cout = 1, V = 1",
+        "S = 4'b1001, Cout = 0, V = 0"
+      ],
+      "correcta": 0,
+      "explicacion": "0111 + 0010 = 1001 sin acarreo final (Cout = 0), pero el acarreo que entra al bit de signo es C3 = 1. Como V = C3 ^ Cout = 1 ^ 0 = 1, se detecta overflow porque +9 excede el límite +7."
+    },
+    {
+      "id": "u3t1-q3-fa-carry",
+      "pregunta": "¿Qué ecuación booleana corresponde al acarreo de salida Cout de un Sumador Completo (Full Adder) con entradas A, B y Cin?",
+      "opciones": [
+        "Cout = A ⊕ B ⊕ Cin",
+        "Cout = A · B · Cin",
+        "Cout = (A · B) + Cin · (A ⊕ B)",
+        "Cout = A + B + Cin"
+      ],
+      "correcta": 2,
+      "explicacion": "El acarreo de salida se genera cuando A y B son 1 simultáneamente (A·B) o cuando exactamente uno de ellos es 1 (A ⊕ B) y además llega un acarreo de entrada Cin."
+    }
+  ]
+}

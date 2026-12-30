@@ -103,33 +103,53 @@ export const UNITS = [
     subtemas: [
       {
         codigo: '3.1',
+        slug: '3-1-sumador-restador',
         titulo: 'Circuito sumador/restador y su descripción en HDL',
-        simulador: 'Sumador/restador de 4 bits en complemento a 2 (cout y ovf)',
-        disponible: false,
+        simulador: 'Sumador/restador de 4 bits en complemento a 2 con acarreos, Cout y overflow (V)',
+        disponible: true,
+        route: '#tema/3-1-sumador-restador',
+        dataFile: './data/temas/u3_t1.json',
+        quizCount: 3,
       },
       {
         codigo: '3.2',
+        slug: '3-2-convertidor-codigo',
         titulo: 'Circuito convertidor de código y su descripción en HDL',
-        simulador: 'Binario ↔ Gray y BCD a display virtual de 7 segmentos',
-        disponible: false,
+        simulador: 'Binario ↔ Gray, Exceso-3 y BCD a display SVG de 7 segmentos',
+        disponible: true,
+        route: '#tema/3-2-convertidor-codigo',
+        dataFile: './data/temas/u3_t2.json',
+        quizCount: 3,
       },
       {
         codigo: '3.3',
+        slug: '3-3-comparador-magnitud',
         titulo: 'Circuito comparador de magnitud y su descripción en HDL',
-        simulador: 'Comparador de 4 bits con detección de MSB decisivo',
-        disponible: false,
+        simulador: 'Comparador de 4 bits con análisis MSB → LSB y expresión booleana activa',
+        disponible: true,
+        route: '#tema/3-3-comparador-magnitud',
+        dataFile: './data/temas/u3_t3.json',
+        quizCount: 3,
       },
       {
         codigo: '3.4',
+        slug: '3-4-mux-demux',
         titulo: 'Circuitos multiplexor y demultiplexor (Shannon y HDL)',
-        simulador: 'Ruteo MUX/DEMUX y asistente de Expansión de Shannon',
-        disponible: false,
+        simulador: 'Ruteo SVG de MUX 4:1, DEMUX 1:4 y síntesis por Expansión de Shannon',
+        disponible: true,
+        route: '#tema/3-4-mux-demux',
+        dataFile: './data/temas/u3_t4.json',
+        quizCount: 3,
       },
       {
         codigo: '3.5',
+        slug: '3-5-codificador-decodificador',
         titulo: 'Circuitos codificador y decodificador y su descripción en HDL',
-        simulador: 'Decodificador 3:8 y codificador con prioridad 4:2',
-        disponible: false,
+        simulador: 'Codificador 4:2 con prioridad (valid) y Decodificador 3:8 con habilitación',
+        disponible: true,
+        route: '#tema/3-5-codificador-decodificador',
+        dataFile: './data/temas/u3_t5.json',
+        quizCount: 3,
       },
     ],
   },
@@ -205,35 +225,40 @@ export const PRACTICAS = [
     titulo: 'Circuito sumador/restador en PLD',
     unidades: 'U. II, III',
     estacion: 'Simulador de sumador/restador de 4 bits en complemento a 2 con banderas cout y ovf (Tema 3.1).',
-    disponible: false,
+    disponible: true,
+    route: '#tema/3-1-sumador-restador',
   },
   {
     numero: 4,
     titulo: 'Circuito convertidor de código en PLD',
     unidades: 'U. II, III',
     estacion: 'Convertidor interactivo Binario ↔ Gray y BCD a display virtual de 7 segmentos (Tema 3.2).',
-    disponible: false,
+    disponible: true,
+    route: '#tema/3-2-convertidor-codigo',
   },
   {
     numero: 5,
     titulo: 'Circuito comparador de magnitud en PLD',
     unidades: 'U. II, III',
     estacion: 'Comparador interactivo de 4 bits con indicación del MSB decisivo y salidas >, =, < (Tema 3.3).',
-    disponible: false,
+    disponible: true,
+    route: '#tema/3-3-comparador-magnitud',
   },
   {
     numero: 6,
     titulo: 'Circuito multiplexor en PLD',
     unidades: 'U. II, III',
     estacion: 'Simulador de ruteo MUX/DEMUX y asistente de Expansión de Shannon en Verilog (Tema 3.4).',
-    disponible: false,
+    disponible: true,
+    route: '#tema/3-4-mux-demux',
   },
   {
     numero: 7,
     titulo: 'Circuito decodificador en PLD',
     unidades: 'U. II, III',
     estacion: 'Decodificador 3:8 con habilitación y síntesis de funciones con OR + codificador de prioridad (Tema 3.5).',
-    disponible: false,
+    disponible: true,
+    route: '#tema/3-5-codificador-decodificador',
   },
   {
     numero: 8,
@@ -271,6 +296,11 @@ export function getTopicMetaBySlug(slug) {
 
 export function getRouteForGlossaryTopic(temaRelacionado) {
   const text = String(temaRelacionado || '');
+  if (text.startsWith('3.1')) return '#tema/3-1-sumador-restador';
+  if (text.startsWith('3.2')) return '#tema/3-2-convertidor-codigo';
+  if (text.startsWith('3.3')) return '#tema/3-3-comparador-magnitud';
+  if (text.startsWith('3.4')) return '#tema/3-4-mux-demux';
+  if (text.startsWith('3.5')) return '#tema/3-5-codificador-decodificador';
   if (text.startsWith('4.1')) return '#tema/4-1-multivibradores';
   if (text.startsWith('4.2')) return '#tema/4-2-timer-555';
   if (text.startsWith('4.3')) return '#tema/4-3-latches';

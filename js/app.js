@@ -83,7 +83,9 @@ function renderSidebarUnits() {
     const pct = m.unitsPercent[u.id] || 0;
     const isUnitRoute = currentHash === `#unidad/${u.id}`;
     const hasActiveTopic = u.subtemas.some((s) => s.slug && currentHash.startsWith(`#tema/${s.slug}`));
-    const isOpen = openMap.has(u.id) ? openMap.get(u.id) : u.id === 4 || isUnitRoute || hasActiveTopic;
+    const isOpen = openMap.has(u.id)
+      ? openMap.get(u.id)
+      : u.id === 3 || u.id === 4 || isUnitRoute || hasActiveTopic;
 
     const subItems = u.subtemas
       .map((s) => {
@@ -238,9 +240,11 @@ function renderPortada() {
           <div class="unit-card-footer">
             <a class="btn btn-secondary btn-sm" href="#unidad/${u.id}">Ver temario de Unidad ${u.roman}</a>
             ${
-              u.id === 4
-                ? `<a class="btn btn-primary btn-sm" href="#tema/4-1-multivibradores">Iniciar Unidad IV →</a>`
-                : ''
+              u.id === 3
+                ? `<a class="btn btn-primary btn-sm" href="#tema/3-1-sumador-restador">Iniciar Unidad III →</a>`
+                : u.id === 4
+                  ? `<a class="btn btn-primary btn-sm" href="#tema/4-1-multivibradores">Iniciar Unidad IV →</a>`
+                  : ''
             }
           </div>
         </div>
@@ -258,13 +262,14 @@ function renderPortada() {
           Verilog HDL sintetizable y dispositivos lógicos programables bajo el modelo <strong>Aprende · Simula · Evalúa</strong>.
         </p>
         <div class="hero-actions">
-          <a href="#unidad/4" class="btn btn-gold">★ Explorar Unidad IV Completa (4.1 – 4.5)</a>
+          <a href="#unidad/3" class="btn btn-gold">★ Explorar Unidad III (3.1 – 3.5)</a>
+          <a href="#unidad/4" class="btn btn-ghost-light">Unidad IV (4.1 – 4.5)</a>
           <a href="#glosario" class="btn btn-ghost-light">Glosario (30 términos)</a>
           <a href="#practicas" class="btn btn-ghost-light">9 Prácticas</a>
         </div>
         <div class="hero-pills">
-          <span class="hero-pill">Unidad IV completa (4 estaciones)</span>
-          <span class="hero-pill">15 reactivos autocalificables</span>
+          <span class="hero-pill">Unidades III y IV completas (9 estaciones)</span>
+          <span class="hero-pill">30 reactivos autocalificables</span>
           <span class="hero-pill">100 % estático · GitHub Pages</span>
         </div>
       </div>
@@ -306,16 +311,16 @@ function renderPortada() {
           <span class="stat-label">Avance general (4 unidades)</span>
         </div>
         <div class="stat-tile">
+          <span class="stat-value">${m.unitsPercent[3]} %</span>
+          <span class="stat-label">Unidad III (3.1 – 3.5)</span>
+        </div>
+        <div class="stat-tile">
           <span class="stat-value">${m.unitsPercent[4]} %</span>
           <span class="stat-label">Unidad IV (4.1 – 4.5)</span>
         </div>
         <div class="stat-tile">
           <span class="stat-value">${m.totalCorrect} / ${m.totalQuiz}</span>
-          <span class="stat-label">Reactivos aprobados</span>
-        </div>
-        <div class="stat-tile">
-          <span class="stat-value">${m.completedTopics} / ${m.activeTopicsCount}</span>
-          <span class="stat-label">Temas U. IV al 100 %</span>
+          <span class="stat-label">Reactivos aprobados (${m.completedTopics}/${m.activeTopicsCount} temas)</span>
         </div>
       </div>
 
@@ -333,7 +338,7 @@ function renderPortada() {
     <section class="section-block" aria-labelledby="units-heading">
       <h2 id="units-heading" class="section-heading">Las cuatro unidades temáticas</h2>
       <p class="section-lead">
-        La <strong>Unidad IV</strong> cuenta con sus 4 estaciones interactivas completas (4.1, 4.2, 4.3 y 4.4 / 4.5).
+        Las <strong>Unidades III y IV</strong> ya cuentan con sus 9 estaciones interactivas completas (3.1–3.5 y 4.1–4.5).
       </p>
       <div class="units-grid">${unitCardsHtml}</div>
     </section>
@@ -421,12 +426,12 @@ function renderPracticas() {
   topbarBreadcrumb.textContent = 'Prácticas de laboratorio';
 
   const cardsHtml = PRACTICAS.map((p) => `
-    <article class="practice-card ${p.isPilot ? 'is-pilot' : ''}">
+    <article class="practice-card ${p.disponible ? 'is-pilot' : ''}">
       <div class="topic-meta-row" style="margin-bottom:2px;">
         <span class="badge badge-navy">Práctica ${p.numero}</span>
         <span class="badge badge-aprende">${escapeHtml(p.unidades)}</span>
         ${
-          p.isPilot
+          p.disponible
             ? `<span class="badge badge-pilot">★ Disponible ahora</span>`
             : `<span class="tag-mini tag-soon">Próximamente</span>`
         }
@@ -438,8 +443,8 @@ function renderPracticas() {
       ${
         p.disponible && p.route
           ? `<div style="margin-top:auto;padding-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
-              <a class="btn btn-primary btn-sm" href="${p.route}">Flip-Flop D (4.4 / 4.5) →</a>
-              <a class="btn btn-secondary btn-sm" href="#tema/4-3-latches">Latches (4.3)</a>
+              <a class="btn btn-primary btn-sm" href="${p.route}">Abrir estación interactiva →</a>
+              ${p.numero === 9 ? `<a class="btn btn-secondary btn-sm" href="#tema/4-3-latches">Latches (4.3)</a>` : ''}
             </div>`
           : ''
       }
@@ -451,7 +456,7 @@ function renderPracticas() {
       <h1 class="section-heading">Prácticas oficiales de laboratorio (1 a 9)</h1>
       <p class="section-lead" style="margin-bottom:0;">
         Catálogo oficial del programa de Fundamentos de Diseño Digital (ESCOM-IPN, 27 horas prácticas).
-        La <strong>Práctica 9</strong> enlaza directamente con las estaciones interactivas de la Unidad IV.
+        Las <strong>Prácticas 3 a 7 y la Práctica 9</strong> ya enlazan con sus estaciones interactivas de las Unidades III y IV.
       </p>
     </section>
 

@@ -1,0 +1,180 @@
+{
+  "slug": "3-5-codificador-decodificador",
+  "unitId": 3,
+  "unitRoman": "III",
+  "codigo": "3.5",
+  "titulo": "Circuitos codificador y decodificador y su descripción en HDL",
+  "subtitulo": "Domina decodificadores binarios n:2^n con habilitación y codificadores con prioridad 4:2 / 8:3 con bandera de validez en Verilog-2001.",
+  "badge": "Unidad III · Subtema 3.5",
+  "simulatorId": "encdec",
+  "prevRoute": {
+    "label": "3.4 Multiplexor y demultiplexor",
+    "href": "#tema/3-4-mux-demux"
+  },
+  "nextRoute": null,
+  "aprende": {
+    "eyebrow": "Aprende · Decodificación one-hot y prioridad combinacional",
+    "heading": "Decodificadores n:2^n y Codificadores con prioridad en Verilog",
+    "lead": "Un decodificador binario traduce un código de n bits en una única línea activa entre 2^n salidas (codificación one-hot), siendo ideal para seleccionar periféricos o generar minitérminos. El codificador realiza la operación inversa y, cuando varias entradas pueden activarse a la vez, se utiliza un codificador con prioridad acompañado de una bandera valid.",
+    "concepts": [
+      {
+        "title": "Decodificador binario (2:4 y 3:8) con EN",
+        "text": "Cuando EN = 1, la salida Y[k] (donde k es el valor binario de A[2:0]) vale 1 y todas las demás valen 0. Si EN = 0, todas las salidas permanecen en 0."
+      },
+      {
+        "title": "Síntesis de funciones con Decodificador + OR",
+        "text": "Como cada salida Y[i] de un decodificador 3:8 corresponde exactamente al minitérmino mi de A,B,C, cualquier función F = Σm(...) se sintetiza conectando los minitérminos deseados a una compuerta OR externa."
+      },
+      {
+        "title": "Problema del codificador simple y solución con prioridad",
+        "text": "Un codificador simple falla si dos entradas están en 1 al mismo tiempo y no distingue entre «ninguna entrada activa» e «entrada 0 activa». El codificador con prioridad resuelve ambos problemas asignando jerarquía (in[3] > in[2] > in[1] > in[0]) y agregando la bandera valid."
+      },
+      {
+        "title": "Escalera if / else if en Verilog",
+        "text": "En Verilog sintetizable, una cadena if / else if ordenada de mayor a menor prioridad dentro de always @(*) (con valores por defecto iniciales) describe un codificador con prioridad limpio y sin latches."
+      }
+    ],
+    "formulas": [
+      {
+        "title": "Decodificador 3:8 (activo en alto)",
+        "expr": "Y = EN ? (8'b00000001 << A) : 8'b0",
+        "desc": "Activa exactamente el bit correspondiente al índice binario A[2:0]."
+      },
+      {
+        "title": "Bandera de validez (4:2)",
+        "expr": "valid = in[3] | in[2] | in[1] | in[0]",
+        "desc": "Vale 0 únicamente cuando todas las entradas son 0."
+      },
+      {
+        "title": "Ecuaciones de prioridad 4:2",
+        "expr": "code[1] = in[3] | in[2]  |  code[0] = in[3] | (~in[2] & in[1])",
+        "desc": "Garantiza que in[3] domine sobre in[2], in[1] e in[0]."
+      },
+      {
+        "title": "Síntesis con Decodificador 3:8",
+        "expr": "F(A,B,C) = Σm(0,3,5,6) = Y0 + Y3 + Y5 + Y6",
+        "desc": "Una sola compuerta OR de 4 entradas sobre las salidas del decodificador."
+      }
+    ],
+    "tables": [
+      {
+        "title": "Tabla de verdad del Codificador con Prioridad 4:2 (in[3] mayor prioridad)",
+        "subtitle": "Las X indican entradas don't care ignoradas porque existe una entrada activa de mayor jerarquía.",
+        "headers": [
+          "in[3]",
+          "in[2]",
+          "in[1]",
+          "in[0]",
+          "code[1:0]",
+          "valid"
+        ],
+        "rows": [
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "00",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "1",
+            "00",
+            "1"
+          ],
+          [
+            "0",
+            "0",
+            "1",
+            "X",
+            "01",
+            "1"
+          ],
+          [
+            "0",
+            "1",
+            "X",
+            "X",
+            "10",
+            "1"
+          ],
+          [
+            "1",
+            "X",
+            "X",
+            "X",
+            "11",
+            "1"
+          ]
+        ]
+      }
+    ],
+    "codeBlocks": [
+      {
+        "title": "Codificador con prioridad 4:2 y Decodificador 3:8 (hdl/u3/enc_dec_u3.v)",
+        "desc": "Ambos módulos inicializan todas sus salidas por defecto al comienzo de always @(*) e incluyen default en case para asegurar cero latches.",
+        "filename": "enc_dec_u3.v",
+        "code": "`timescale 1ns/1ps\n\n// Codificador con prioridad 4:2 (in[3] tiene la mayor prioridad)\nmodule priority_enc_4to2 (\n    input  wire [3:0] in,\n    output reg  [1:0] code,\n    output reg        valid\n);\n    always @(*) begin\n        // Valores por defecto para garantizar cero latches\n        code  = 2'b00;\n        valid = 1'b0;\n\n        if (in[3]) begin\n            code  = 2'b11;\n            valid = 1'b1;\n        end else if (in[2]) begin\n            code  = 2'b10;\n            valid = 1'b1;\n        end else if (in[1]) begin\n            code  = 2'b01;\n            valid = 1'b1;\n        end else if (in[0]) begin\n            code  = 2'b00;\n            valid = 1'b1;\n        end\n    end\nendmodule\n\n// Decodificador binario 3:8 activo en alto con habilitacion (EN)\nmodule dec_3to8 (\n    input  wire       en,\n    input  wire [2:0] a,\n    output reg  [7:0] y\n);\n    always @(*) begin\n        // Valor por defecto antes del case para garantizar cero latches\n        y = 8'b00000000;\n        if (en) begin\n            case (a)\n                3'd0:    y = 8'b00000001;\n                3'd1:    y = 8'b00000010;\n                3'd2:    y = 8'b00000100;\n                3'd3:    y = 8'b00001000;\n                3'd4:    y = 8'b00010000;\n                3'd5:    y = 8'b00100000;\n                3'd6:    y = 8'b01000000;\n                3'd7:    y = 8'b10000000;\n                default: y = 8'b00000000;\n            endcase\n        end\n    end\nendmodule",
+        "collapsible": false
+      },
+      {
+        "title": "Testbench auto-verificable (hdl/u3/tb_enc_dec_u3.v)",
+        "desc": "Verifica exhaustivamente las 16 combinaciones del codificador 4:2 y las 16 del decodificador 3:8: iverilog -g2001 -Wall -o /tmp/sim_u3_5.vvp hdl/u3/enc_dec_u3.v hdl/u3/tb_enc_dec_u3.v && vvp /tmp/sim_u3_5.vvp",
+        "filename": "tb_enc_dec_u3.v",
+        "code": "`timescale 1ns/1ps\n\nmodule tb_enc_dec_u3;\n    reg  [3:0] enc_in;\n    wire [1:0] enc_code;\n    wire       enc_valid;\n\n    reg        dec_en;\n    reg  [2:0] dec_a;\n    wire [7:0] dec_y;\n\n    integer i, j;\n    integer errors;\n    reg [1:0] exp_code;\n    reg       exp_valid;\n    reg [7:0] exp_y;\n\n    priority_enc_4to2 u_enc (.in(enc_in), .code(enc_code), .valid(enc_valid));\n    dec_3to8          u_dec (.en(dec_en), .a(dec_a),       .y(dec_y));\n\n    initial begin\n        errors = 0;\n\n        // 1. Verificar todas las 16 combinaciones del codificador con prioridad 4:2\n        for (i = 0; i < 16; i = i + 1) begin\n            enc_in = i[3:0];\n            #1;\n\n            if (enc_in[3]) begin\n                exp_code = 2'b11; exp_valid = 1'b1;\n            end else if (enc_in[2]) begin\n                exp_code = 2'b10; exp_valid = 1'b1;\n            end else if (enc_in[1]) begin\n                exp_code = 2'b01; exp_valid = 1'b1;\n            end else if (enc_in[0]) begin\n                exp_code = 2'b00; exp_valid = 1'b1;\n            end else begin\n                exp_code = 2'b00; exp_valid = 1'b0;\n            end\n\n            if (enc_code !== exp_code || enc_valid !== exp_valid) begin\n                $display(\"ERROR ENC [in=%b]: obtuvo code=%b valid=%b, esperaba code=%b valid=%b\",\n                         enc_in, enc_code, enc_valid, exp_code, exp_valid);\n                errors = errors + 1;\n            end\n        end\n\n        // 2. Verificar todas las 16 combinaciones del decodificador 3:8 (en=0 y en=1)\n        for (i = 0; i < 2; i = i + 1) begin\n            dec_en = i[0];\n            for (j = 0; j < 8; j = j + 1) begin\n                dec_a = j[2:0];\n                #1;\n                exp_y = dec_en ? (8'b00000001 << dec_a) : 8'b00000000;\n                if (dec_y !== exp_y) begin\n                    $display(\"ERROR DEC [en=%b a=%0d]: obtuvo y=%b, esperaba %b\", dec_en, dec_a, dec_y, exp_y);\n                    errors = errors + 1;\n                end\n            end\n        end\n\n        if (errors == 0)\n            $display(\"PASS: Todas las pruebas de enc_dec_u3 aprobadas (0 errores).\");\n        else\n            $display(\"FAIL: Se detectaron %0d errores en enc_dec_u3.\", errors);\n\n        $finish;\n    end\nendmodule",
+        "collapsible": true
+      }
+    ],
+    "callouts": [
+      {
+        "kind": "info",
+        "html": "<strong>Expansión a 8:3:</strong> un codificador con prioridad 8:3 sigue exactamente el mismo patrón <code>if (in[7]) ... else if (in[6]) ...</code> produciendo <code>code[2:0]</code> y <code>valid</code>, muy empleado en controladores de interrupciones de procesadores."
+      }
+    ],
+    "nextStep": {
+      "tab": "simula",
+      "text": "Activa múltiples entradas simultáneas en el Codificador 4:2 y prueba el Decodificador 3:8 con EN en la estación Simula."
+    }
+  },
+  "evalua": [
+    {
+      "id": "u3t5-q1-priority",
+      "pregunta": "En el codificador con prioridad 4:2 (donde in[3] tiene la mayor prioridad), si se aplica in = 4'b0111 (in[2], in[1] e in[0] activas a la vez), ¿qué salida (code, valid) produce?",
+      "opciones": [
+        "code = 2'b00, valid = 1",
+        "code = 2'b01, valid = 1",
+        "code = 2'b10, valid = 1",
+        "code = 2'b11, valid = 0"
+      ],
+      "correcta": 2,
+      "explicacion": "Al estar in[3] = 0 e in[2] = 1, in[2] es la entrada activa de mayor prioridad, por lo que domina sobre in[1] e in[0] y genera code = 2'b10 (índice 2) con valid = 1."
+    },
+    {
+      "id": "u3t5-q2-valid",
+      "pregunta": "¿Por qué es indispensable la salida valid en un codificador con prioridad 4:2?",
+      "opciones": [
+        "Para distinguir entre in = 4'b0000 (ninguna entrada activa, valid=0) e in = 4'b0001 (entrada 0 activa, valid=1), ya que ambos producen code = 2'b00.",
+        "Para almacenar el código anterior cuando el reloj está en 0.",
+        "Para invertir la polaridad de las entradas.",
+        "Para habilitar la resta en complemento a 2."
+      ],
+      "correcta": 0,
+      "explicacion": "Tanto 4'b0000 como 4'b0001 entregan code = 2'b00; la bandera valid permite saber inequívocamente si el índice 0 corresponde a una entrada activa real o a reposo."
+    },
+    {
+      "id": "u3t5-q3-dec3to8",
+      "pregunta": "En un decodificador binario 3:8 activo en alto con EN = 1 y entrada A = 3'b101 (decimal 5), ¿cuál es el vector de salida Y[7:0]?",
+      "opciones": [
+        "8'b00010000 (Y4 activa)",
+        "8'b00100000 (Y5 activa)",
+        "8'b11011111 (Y5 en bajo)",
+        "8'b00000101 (valor binario 5)"
+      ],
+      "correcta": 1,
+      "explicacion": "Con EN = 1 y A = 5, solo se activa la línea Y[5] = 1 (bit 5 desde el LSB), generando el vector one-hot 8'b00100000."
+    }
+  ]
+}

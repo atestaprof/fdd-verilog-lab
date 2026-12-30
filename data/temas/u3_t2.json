@@ -1,0 +1,212 @@
+{
+  "slug": "3-2-convertidor-codigo",
+  "unitId": 3,
+  "unitRoman": "III",
+  "codigo": "3.2",
+  "titulo": "Circuito convertidor de código y su descripción en HDL",
+  "subtitulo": "Traduce palabras digitales entre Binario, código Gray, BCD, Exceso-3 y patrones de display de 7 segmentos usando Verilog sintetizable libre de latches.",
+  "badge": "Unidad III · Subtema 3.2",
+  "simulatorId": "codeconv",
+  "prevRoute": {
+    "label": "3.1 Sumador/restador",
+    "href": "#tema/3-1-sumador-restador"
+  },
+  "nextRoute": {
+    "label": "3.3 Comparador de magnitud",
+    "href": "#tema/3-3-comparador-magnitud"
+  },
+  "aprende": {
+    "eyebrow": "Aprende · Códigos digitales y display de 7 segmentos",
+    "heading": "Convertidores Binario ↔ Gray, Exceso-3 y BCD a 7 segmentos",
+    "lead": "Los convertidores de código son circuitos combinacionales que adaptan una representación binaria a otra para minimizar errores de transición (código Gray), facilitar aritmética decimal (BCD / Exceso-3) o excitar visualizadores físicos (displays de 7 segmentos).",
+    "concepts": [
+      {
+        "title": "Binario → Código Gray",
+        "text": "En código Gray dos valores consecutivos difieren en exactamente 1 bit, evitando glitches en sensores rotatorios o cruces de reloj. En 4 bits: G3 = B3, G2 = B3 ⊕ B2, G1 = B2 ⊕ B1 y G0 = B1 ⊕ B0 (en Verilog: gray = bin ^ (bin >> 1))."
+      },
+      {
+        "title": "Código Gray → Binario",
+        "text": "La conversión inversa propaga XOR acumulados desde el MSB: B3 = G3, B2 = B3 ⊕ G2, B1 = B2 ⊕ G1 y B0 = B1 ⊕ G0."
+      },
+      {
+        "title": "BCD 8421 y Exceso-3",
+        "text": "BCD representa los dígitos 0–9 en 4 bits (las combinaciones 1010–1111 son estados no válidos o don't care). Exceso-3 suma 3 (0011) a cada dígito BCD y es autocomplementario respecto al complemento a 9."
+      },
+      {
+        "title": "Display de 7 segmentos (Cátodo vs. Ánodo común)",
+        "text": "Cada segmento {a,b,c,d,e,f,g} es un LED. En cátodo común (predeterminado aquí), un 1 lógico enciende el segmento. En placas FPGA con display de ánodo común (p. ej. Digilent Nexys 3 / Basys), la polaridad es activa en bajo (0 enciende)."
+      }
+    ],
+    "formulas": [
+      {
+        "title": "Binario a Gray (4 bits)",
+        "expr": "gray = bin ^ (bin >> 1)",
+        "desc": "Operación combinacional directa sin acarreos."
+      },
+      {
+        "title": "Gray a Binario (4 bits)",
+        "expr": "B[3]=G[3], B[i]=B[i+1] ^ G[i]",
+        "desc": "Cadena XOR desde el bit más significativo hacia el LSB."
+      },
+      {
+        "title": "BCD a Exceso-3",
+        "expr": "XS3 = BCD + 4'b0011 (0..9)",
+        "desc": "Código no ponderado autocomplementario."
+      },
+      {
+        "title": "Adaptación rápida a Ánodo Común (FPGA)",
+        "expr": "assign seg_anodo = ~seg_catodo;",
+        "desc": "Invierte bit a bit el vector {a,b,c,d,e,f,g} para displays activos en bajo."
+      }
+    ],
+    "tables": [
+      {
+        "title": "Tabla comparativa de códigos de 4 bits (0 a 9)",
+        "subtitle": "Correspondencia simultánea entre Decimal, Binario/BCD, Gray, Exceso-3 y 7 segmentos cátodo común {a,b,c,d,e,f,g}.",
+        "headers": [
+          "Dec",
+          "BCD (8421)",
+          "Gray",
+          "Exceso-3",
+          "7-Seg Cátodo {a..g}"
+        ],
+        "rows": [
+          [
+            "0",
+            "0000",
+            "0000",
+            "0011",
+            "1111110"
+          ],
+          [
+            "1",
+            "0001",
+            "0001",
+            "0100",
+            "0110000"
+          ],
+          [
+            "2",
+            "0010",
+            "0011",
+            "0101",
+            "1101101"
+          ],
+          [
+            "3",
+            "0011",
+            "0010",
+            "0110",
+            "1111001"
+          ],
+          [
+            "4",
+            "0100",
+            "0110",
+            "0111",
+            "0110011"
+          ],
+          [
+            "5",
+            "0101",
+            "0111",
+            "1000",
+            "1011011"
+          ],
+          [
+            "6",
+            "0110",
+            "0101",
+            "1001",
+            "1011111"
+          ],
+          [
+            "7",
+            "0111",
+            "0100",
+            "1010",
+            "1110000"
+          ],
+          [
+            "8",
+            "1000",
+            "1100",
+            "1011",
+            "1111111"
+          ],
+          [
+            "9",
+            "1001",
+            "1101",
+            "1100",
+            "1111011"
+          ]
+        ]
+      }
+    ],
+    "codeBlocks": [
+      {
+        "title": "Módulos Verilog-2001 sintetizables (hdl/u3/code_converters.v)",
+        "desc": "Incluye bin2gray_4bit, gray2bin_4bit y bcd_to_7seg (cátodo común con valor por defecto previo al case y rama default para garantizar cero latches).",
+        "filename": "code_converters.v",
+        "code": "`timescale 1ns/1ps\n\n// Convertidor Binario de 4 bits a Codigo Gray\nmodule bin2gray_4bit (\n    input  wire [3:0] bin,\n    output wire [3:0] gray\n);\n    assign gray = bin ^ (bin >> 1);\nendmodule\n\n// Convertidor Codigo Gray de 4 bits a Binario\nmodule gray2bin_4bit (\n    input  wire [3:0] gray,\n    output wire [3:0] bin\n);\n    assign bin[3] = gray[3];\n    assign bin[2] = bin[3] ^ gray[2];\n    assign bin[1] = bin[2] ^ gray[1];\n    assign bin[0] = bin[1] ^ gray[0];\nendmodule\n\n// Convertidor BCD a Display de 7 segmentos (Catodo comun, activo en alto)\n// Orden de bits: seg = {a, b, c, d, e, f, g}\n// Nota FPGA (Anodo comun, activo en bajo): invertir la salida con assign seg_anodo = ~seg;\nmodule bcd_to_7seg (\n    input  wire [3:0] bcd,\n    output reg  [6:0] seg\n);\n    always @(*) begin\n        // Valor por defecto antes del case para garantizar cero latches\n        seg = 7'b0000000;\n        case (bcd)\n            4'd0:    seg = 7'b1111110; // 0\n            4'd1:    seg = 7'b0110000; // 1\n            4'd2:    seg = 7'b1101101; // 2\n            4'd3:    seg = 7'b1111001; // 3\n            4'd4:    seg = 7'b0110011; // 4\n            4'd5:    seg = 7'b1011011; // 5\n            4'd6:    seg = 7'b1011111; // 6\n            4'd7:    seg = 7'b1110000; // 7\n            4'd8:    seg = 7'b1111111; // 8\n            4'd9:    seg = 7'b1111011; // 9\n            default: seg = 7'b0000000; // Codigos 10..15 apagados\n        endcase\n    end\nendmodule",
+        "collapsible": false
+      },
+      {
+        "title": "Testbench auto-verificable (hdl/u3/tb_code_converters.v)",
+        "desc": "Verifica viaje redondo Binario → Gray → Binario, adyacencia de 1 bit en Gray y los 16 casos de bcd_to_7seg: iverilog -g2001 -Wall -o /tmp/sim_u3_2.vvp hdl/u3/code_converters.v hdl/u3/tb_code_converters.v && vvp /tmp/sim_u3_2.vvp",
+        "filename": "tb_code_converters.v",
+        "code": "`timescale 1ns/1ps\n\nmodule tb_code_converters;\n    reg  [3:0] bin_in;\n    wire [3:0] gray_out;\n    wire [3:0] bin_back;\n    wire [6:0] seg_out;\n\n    integer i;\n    integer errors;\n    reg [3:0] prev_gray;\n    reg [3:0] diff_bits;\n    reg [6:0] exp_seg [0:9];\n\n    bin2gray_4bit u_b2g (.bin(bin_in),   .gray(gray_out));\n    gray2bin_4bit u_g2b (.gray(gray_out), .bin(bin_back));\n    bcd_to_7seg   u_7s  (.bcd(bin_in),   .seg(seg_out));\n\n    initial begin\n        errors = 0;\n\n        exp_seg[0] = 7'b1111110;\n        exp_seg[1] = 7'b0110000;\n        exp_seg[2] = 7'b1101101;\n        exp_seg[3] = 7'b1111001;\n        exp_seg[4] = 7'b0110011;\n        exp_seg[5] = 7'b1011011;\n        exp_seg[6] = 7'b1011111;\n        exp_seg[7] = 7'b1110000;\n        exp_seg[8] = 7'b1111111;\n        exp_seg[9] = 7'b1111011;\n\n        prev_gray = 4'b0000;\n\n        for (i = 0; i < 16; i = i + 1) begin\n            bin_in = i[3:0];\n            #1;\n\n            // 1. Verificar viaje redondo Binario -> Gray -> Binario\n            if (bin_back !== bin_in) begin\n                $display(\"ERROR [i=%0d]: bin_in=%b -> gray=%b -> bin_back=%b\", i, bin_in, gray_out, bin_back);\n                errors = errors + 1;\n            end\n\n            // 2. Verificar adyacencia de 1 bit en codigo Gray\n            if (i > 0) begin\n                diff_bits = gray_out ^ prev_gray;\n                if ((diff_bits != 4'b0001) && (diff_bits != 4'b0010) &&\n                    (diff_bits != 4'b0100) && (diff_bits != 4'b1000)) begin\n                    $display(\"ERROR [i=%0d]: transicion Gray no adyacente %b -> %b\", i, prev_gray, gray_out);\n                    errors = errors + 1;\n                end\n            end\n            prev_gray = gray_out;\n\n            // 3. Verificar BCD a 7 segmentos (0..9 y apagado en 10..15)\n            if (i < 10) begin\n                if (seg_out !== exp_seg[i]) begin\n                    $display(\"ERROR [bcd=%0d]: seg=%b, esperaba %b\", i, seg_out, exp_seg[i]);\n                    errors = errors + 1;\n                end\n            end else begin\n                if (seg_out !== 7'b0000000) begin\n                    $display(\"ERROR [bcd=%0d]: se esperaba 7'b0000000, obtuvo %b\", i, seg_out);\n                    errors = errors + 1;\n                end\n            end\n        end\n\n        if (errors == 0)\n            $display(\"PASS: Todas las pruebas de code_converters aprobadas (0 errores).\");\n        else\n            $display(\"FAIL: Se detectaron %0d errores en code_converters.\", errors);\n\n        $finish;\n    end\nendmodule",
+        "collapsible": true
+      }
+    ],
+    "callouts": [
+      {
+        "kind": "warn",
+        "html": "<strong>Adaptación rápida a Ánodo Común en placas FPGA (ej. Digilent Nexys 3 / Basys):</strong> el módulo <code>bcd_to_7seg</code> y el simulador trabajan en <strong>cátodo común</strong> (<code>1</code> enciende el segmento). Para una FPGA con display de <strong>ánodo común</strong> (activo en bajo), conserva la misma tabla y simplemente invierte la salida al conectar a pines físicos: <code>assign seg_n = ~seg;</code> (por ejemplo, el dígito <code>0</code> pasa de <code>7'b1111110</code> a <code>7'b0000001</code>)."
+      }
+    ],
+    "nextStep": {
+      "tab": "simula",
+      "text": "Alterna entre Binario → Gray, Gray → Binario y BCD → 7 segmentos en la estación Simula y observa el display SVG y la tabla de verdad en tiempo real."
+    }
+  },
+  "evalua": [
+    {
+      "id": "u3t2-q1-bin2gray",
+      "pregunta": "¿Cuál es la representación en código Gray del número binario de 4 bits 4'b1011?",
+      "opciones": [
+        "4'b1110",
+        "4'b1101",
+        "4'b1010",
+        "4'b0100"
+      ],
+      "correcta": 0,
+      "explicacion": "Aplicando gray = bin ^ (bin >> 1): 1011 ^ 0101 = 1110 (G3=1, G2=1^0=1, G1=0^1=1, G0=1^1=0)."
+    },
+    {
+      "id": "u3t2-q2-7seg-default",
+      "pregunta": "En el módulo bcd_to_7seg escrito con always @(*) y case (bcd), ¿por qué se asigna seg = 7'b0000000 antes del case y en la rama default?",
+      "opciones": [
+        "Para incrementar la velocidad del reloj de la FPGA.",
+        "Para cubrir los códigos BCD inválidos (10..15) apagando los segmentos y evitar que el sintetizador infiera latches no deseados.",
+        "Para convertir automáticamente el display de cátodo común a ánodo común.",
+        "Porque Verilog no permite más de 8 ramas dentro de una sentencia case."
+      ],
+      "correcta": 1,
+      "explicacion": "Un bloque combinacional always @(*) debe asignar un valor definido en todas las combinaciones posibles de entrada; inicializar antes del case e incluir default garantiza lógica 100 % combinacional libre de latches."
+    },
+    {
+      "id": "u3t2-q3-anode-fpga",
+      "pregunta": "En cátodo común (activo en alto), el dígito 1 se codifica como seg = 7'b0110000 ({a,b,c,d,e,f,g}). ¿Qué vector se debe enviar a un display de ánodo común (activo en bajo) en una placa FPGA para mostrar el mismo dígito 1?",
+      "opciones": [
+        "7'b0110000 (sin cambios)",
+        "7'b1001111 (salida invertida ~seg)",
+        "7'b0000110 (orden invertido)",
+        "7'b1111111 (todos en alto)"
+      ],
+      "correcta": 1,
+      "explicacion": "En un display de ánodo común los LEDs encienden con 0 lógico (activo en bajo), por lo que basta invertir bit a bit el patrón de cátodo común: ~7'b0110000 = 7'b1001111."
+    }
+  ]
+}

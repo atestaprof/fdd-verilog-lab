@@ -71,7 +71,9 @@ function loadStore() {
     }
 
     if (parsed && parsed.topics && typeof parsed.topics === 'object') {
-      Object.keys(base.topics).forEach((slug) => {
+      // Preservar cualquier tema guardado previamente (U4, U3, etc.) sin sobrescribirlo al agregar nuevos temas
+      const allSlugs = new Set([...Object.keys(base.topics), ...Object.keys(parsed.topics)]);
+      allSlugs.forEach((slug) => {
         const saved = parsed.topics[slug];
         if (saved && typeof saved === 'object') {
           base.topics[slug] = {

@@ -15,12 +15,22 @@ import { mountMultivibratorSimulator } from './simulators/sim-multivibrator.js';
 import { mountTimer555Simulator } from './simulators/sim-timer555.js';
 import { mountLatchesSimulator } from './simulators/sim-latches.js';
 import { mountDffSimulator } from './simulators/sim-dff.js';
+import { mountAddSubSimulator } from './simulators/sim-addsub.js';
+import { mountCodeConverterSimulator } from './simulators/sim-codeconv.js';
+import { mountComparatorSimulator } from './simulators/sim-comparator.js';
+import { mountMuxDemuxSimulator } from './simulators/sim-muxdemux.js';
+import { mountEncDecSimulator } from './simulators/sim-encdec.js';
 
 const SIMULATORS = {
   multivibrator: mountMultivibratorSimulator,
   timer555: mountTimer555Simulator,
   latches: mountLatchesSimulator,
   dff: mountDffSimulator,
+  addsub: mountAddSubSimulator,
+  codeconv: mountCodeConverterSimulator,
+  comparator: mountComparatorSimulator,
+  muxdemux: mountMuxDemuxSimulator,
+  encdec: mountEncDecSimulator,
 };
 
 const topicDataCache = new Map();
@@ -569,7 +579,7 @@ function renderEvaluaPanel(panel, topic, onUpdated) {
 
 function highlightVerilog(code) {
   const tokenRegex =
-    /(\/\/[^\n]*|"[^"]*"|\b\d+'[bBhHdDoO][0-9a-fA-FxXzZ_]+\b|`[a-zA-Z_]\w*|\$[a-zA-Z_]\w*|\b(?:module|endmodule|input|output|inout|wire|reg|integer|always|initial|begin|end|if|else|case|endcase|default|posedge|negedge|or|assign|parameter|localparam)\b)/g;
+    /(\/\/[^\n]*|"[^"]*"|\b\d+'[bBhHdDoO][0-9a-fA-FxXzZ_]+\b|`[a-zA-Z_]\w*|\$[a-zA-Z_]\w*|\b(?:module|endmodule|input|output|inout|wire|reg|signed|integer|always|initial|begin|end|if|else|case|endcase|default|for|posedge|negedge|or|assign|parameter|localparam)\b)/g;
 
   let result = '';
   let lastIndex = 0;

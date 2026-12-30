@@ -1,0 +1,165 @@
+{
+  "slug": "3-4-mux-demux",
+  "unitId": 3,
+  "unitRoman": "III",
+  "codigo": "3.4",
+  "titulo": "Circuitos multiplexor y demultiplexor (Expansión de Shannon y HDL)",
+  "subtitulo": "Enruta datos con MUX 4:1 y DEMUX 1:4, sintetiza funciones booleanas con el Teorema de Expansión de Shannon y codifícalos en Verilog-2001.",
+  "badge": "Unidad III · Subtema 3.4",
+  "simulatorId": "muxdemux",
+  "prevRoute": {
+    "label": "3.3 Comparador de magnitud",
+    "href": "#tema/3-3-comparador-magnitud"
+  },
+  "nextRoute": {
+    "label": "3.5 Codificador y decodificador",
+    "href": "#tema/3-5-codificador-decodificador"
+  },
+  "aprende": {
+    "eyebrow": "Aprende · Enrutamiento de datos y Teorema de Shannon",
+    "heading": "Multiplexores, Demultiplexores y síntesis por Expansión de Shannon",
+    "lead": "Un multiplexor (MUX 2^n:1) selecciona una de 2^n entradas de datos hacia una salida única según n líneas de selección; el demultiplexor (DEMUX 1:2^n) efectúa la operación inversa. Además, gracias al Teorema de Expansión de Shannon, cualquier función booleana de n variables puede implementarse directamente con un MUX.",
+    "concepts": [
+      {
+        "title": "Multiplexor (MUX 2:1 y 4:1)",
+        "text": "Actúa como un conmutador digital controlado por sel[1:0]: en un MUX 4:1, Y = ~S1~S0·I0 + ~S1S0·I1 + S1~S0·I2 + S1S0·I3. En Verilog puede describirse con operador ternario (s ? d1 : d0), indexación o case."
+      },
+      {
+        "title": "Demultiplexor (DEMUX 1:4)",
+        "text": "Dirige una única entrada DIN hacia la salida Y[sel] mientras mantiene las demás salidas en 0. Es dual al decodificador cuando DIN actúa como habilitación."
+      },
+      {
+        "title": "Teorema de Expansión de Shannon",
+        "text": "Cualquier función booleana puede descomponerse respecto a una variable x como F = ~x·F(x=0) + x·F(x=1). Aplicándolo a k = n - 1 variables de selección en un MUX 2^k:1, cada entrada de datos toma el cofactor correspondiente: 0, 1, la variable residual o su complemento."
+      },
+      {
+        "title": "Conexión directa con las LUT de una FPGA",
+        "text": "Las tablas de búsqueda (LUT) dentro de una FPGA implementan precisamente un árbol de multiplexores cuyas entradas de datos almacenan los cofactores (minitérminos) de la función."
+      }
+    ],
+    "formulas": [
+      {
+        "title": "Ecuación de MUX 2:1",
+        "expr": "Y = (~S · I0) + (S · I1)",
+        "desc": "Base de la descomposición de Shannon respecto a 1 variable."
+      },
+      {
+        "title": "Teorema de Expansión de Shannon",
+        "expr": "F(x, ...) = x'·F(0, ...) + x·F(1, ...)",
+        "desc": "Los cofactores F(0,...) y F(1,...) alimentan las entradas del MUX."
+      },
+      {
+        "title": "Ejemplo guiado · F(A,B,C) = Σm(1,2,4,7)",
+        "expr": "S1=A, S0=B → I0=C, I1=~C, I2=~C, I3=C",
+        "desc": "Sintetiza una función de 3 variables con un único MUX 4:1."
+      },
+      {
+        "title": "DEMUX 1:4 en flujo de datos",
+        "expr": "assign y = en ? ({3'b0, din} << sel) : 4'b0;",
+        "desc": "Equivalente compacto a la descripción con case."
+      }
+    ],
+    "tables": [
+      {
+        "title": "Cofactores de Shannon para F(A,B,C) = Σm(1,2,4,7) con MUX 4:1 (S1=A, S0=B)",
+        "subtitle": "Al agrupar la tabla de verdad en pares por (A, B), se lee directamente cada entrada I0..I3 en función de C.",
+        "headers": [
+          "Selector (A, B)",
+          "Minitérminos (C=0, C=1)",
+          "F(C=0), F(C=1)",
+          "Entrada del MUX 4:1"
+        ],
+        "rows": [
+          [
+            "00 (sel = 0)",
+            "m0 = 0, m1 = 1",
+            "0, 1",
+            "I0 = C"
+          ],
+          [
+            "01 (sel = 1)",
+            "m2 = 1, m3 = 0",
+            "1, 0",
+            "I1 = ~C"
+          ],
+          [
+            "10 (sel = 2)",
+            "m4 = 1, m5 = 0",
+            "1, 0",
+            "I2 = ~C"
+          ],
+          [
+            "11 (sel = 3)",
+            "m6 = 0, m7 = 1",
+            "0, 1",
+            "I3 = C"
+          ]
+        ]
+      }
+    ],
+    "codeBlocks": [
+      {
+        "title": "MUX 4:1, DEMUX 1:4 y síntesis Shannon en Verilog-2001 (hdl/u3/mux_demux_shannon.v)",
+        "desc": "Los tres módulos están libres de latches mediante inicialización por defecto antes del case y rama default.",
+        "filename": "mux_demux_shannon.v",
+        "code": "`timescale 1ns/1ps\n\n// Multiplexor 4:1 con habilitacion (libre de latches)\nmodule mux4_1 (\n    input  wire       en,\n    input  wire [1:0] sel,\n    input  wire [3:0] d,\n    output reg        y\n);\n    always @(*) begin\n        y = 1'b0;\n        if (en) begin\n            case (sel)\n                2'b00:   y = d[0];\n                2'b01:   y = d[1];\n                2'b10:   y = d[2];\n                2'b11:   y = d[3];\n                default: y = 1'b0;\n            endcase\n        end\n    end\nendmodule\n\n// Demultiplexor 1:4 con habilitacion (libre de latches)\nmodule demux1_4 (\n    input  wire       en,\n    input  wire [1:0] sel,\n    input  wire       din,\n    output reg  [3:0] y\n);\n    always @(*) begin\n        y = 4'b0000;\n        if (en) begin\n            case (sel)\n                2'b00:   y[0] = din;\n                2'b01:   y[1] = din;\n                2'b10:   y[2] = din;\n                2'b11:   y[3] = din;\n                default: y    = 4'b0000;\n            endcase\n        end\n    end\nendmodule\n\n// Sintesis de F(A,B,C) = Sum m(1, 2, 4, 7) usando Expansion de Shannon y MUX 4:1\n// Con S1=A, S0=B: I0 = C, I1 = ~C, I2 = ~C, I3 = C\nmodule f_shannon_mux4 (\n    input  wire a,\n    input  wire b,\n    input  wire c,\n    output wire f\n);\n    mux4_1 u_mux (\n        .en  (1'b1),\n        .sel ({a, b}),\n        .d   ({c, ~c, ~c, c}),\n        .y   (f)\n    );\nendmodule",
+        "collapsible": false
+      },
+      {
+        "title": "Testbench auto-verificable (hdl/u3/tb_mux_demux_shannon.v)",
+        "desc": "Valida MUX 4:1, DEMUX 1:4 y los 8 minitérminos de F(A,B,C) = Σm(1,2,4,7): iverilog -g2001 -Wall -o /tmp/sim_u3_4.vvp hdl/u3/mux_demux_shannon.v hdl/u3/tb_mux_demux_shannon.v && vvp /tmp/sim_u3_4.vvp",
+        "filename": "tb_mux_demux_shannon.v",
+        "code": "`timescale 1ns/1ps\n\nmodule tb_mux_demux_shannon;\n    reg        en;\n    reg  [1:0] sel;\n    reg  [3:0] d;\n    reg        din;\n    wire       y_mux;\n    wire [3:0] y_demux;\n\n    reg        a, b, c;\n    wire       f_out;\n\n    integer i, j;\n    integer errors;\n    reg [3:0] exp_demux;\n    reg       exp_f;\n\n    mux4_1         u_mux (.en(en), .sel(sel), .d(d),   .y(y_mux));\n    demux1_4       u_dmx (.en(en), .sel(sel), .din(din), .y(y_demux));\n    f_shannon_mux4 u_shn (.a(a), .b(b), .c(c), .f(f_out));\n\n    initial begin\n        errors = 0;\n\n        // 1. Verificar MUX 4:1 y DEMUX 1:4 con en=0 y en=1\n        d = 4'b1010;\n        for (i = 0; i < 2; i = i + 1) begin\n            en = i[0];\n            for (j = 0; j < 4; j = j + 1) begin\n                sel = j[1:0];\n                din = 1'b1;\n                #1;\n                if (y_mux !== (en ? d[sel] : 1'b0)) begin\n                    $display(\"ERROR MUX [en=%b sel=%b d=%b]: y=%b\", en, sel, d, y_mux);\n                    errors = errors + 1;\n                end\n                exp_demux = en ? (4'b0001 << sel) : 4'b0000;\n                if (y_demux !== exp_demux) begin\n                    $display(\"ERROR DEMUX [en=%b sel=%b]: y=%b, esperaba %b\", en, sel, y_demux, exp_demux);\n                    errors = errors + 1;\n                end\n            end\n        end\n\n        // 2. Verificar Expansion de Shannon F(A,B,C) = Sum m(1, 2, 4, 7)\n        for (i = 0; i < 8; i = i + 1) begin\n            {a, b, c} = i[2:0];\n            #1;\n            exp_f = (i == 1 || i == 2 || i == 4 || i == 7) ? 1'b1 : 1'b0;\n            if (f_out !== exp_f) begin\n                $display(\"ERROR SHANNON [abc=%b]: f=%b, esperaba %b\", i[2:0], f_out, exp_f);\n                errors = errors + 1;\n            end\n        end\n\n        if (errors == 0)\n            $display(\"PASS: Todas las pruebas de mux_demux_shannon aprobadas (0 errores).\");\n        else\n            $display(\"FAIL: Se detectaron %0d errores en mux_demux_shannon.\", errors);\n\n        $finish;\n    end\nendmodule",
+        "collapsible": true
+      }
+    ],
+    "callouts": [
+      {
+        "kind": "info",
+        "html": "<strong>Verificación rápida de MUX grandes:</strong> un MUX 8:1 se construye jerárquicamente con dos MUX 4:1 controlados por <code>S[1:0]</code> y un MUX 2:1 final controlado por el bit más significativo <code>S[2]</code>."
+      }
+    ],
+    "nextStep": {
+      "tab": "simula",
+      "text": "Conmuta S1 y S0 en la estación Simula para seguir la ruta activa en el diagrama SVG en modos MUX 4:1, DEMUX 1:4 y Expansión de Shannon."
+    }
+  },
+  "evalua": [
+    {
+      "id": "u3t4-q1-shannon",
+      "pregunta": "Deseas sintetizar F(A,B,C) = Σm(1, 2, 4, 7) usando un único MUX 4:1 con S1 = A y S0 = B. ¿Qué valores deben conectarse a las entradas (I0, I1, I2, I3)?",
+      "opciones": [
+        "(0, 1, 1, 0)",
+        "(C, ~C, ~C, C)",
+        "(~C, C, C, ~C)",
+        "(1, C, 0, ~C)"
+      ],
+      "correcta": 1,
+      "explicacion": "Para AB=00 solo m1=1 (I0=C); para AB=01 solo m2=1 (I1=~C); para AB=10 solo m4=1 (I2=~C); y para AB=11 solo m7=1 (I3=C)."
+    },
+    {
+      "id": "u3t4-q2-demux-latches",
+      "pregunta": "En un DEMUX 1:4 descrito con always @(*) y case (sel) asignando únicamente y[sel] = din, ¿qué ocurre si olvidas inicializar y = 4'b0000 antes del case?",
+      "opciones": [
+        "Las salidas no seleccionadas retienen su valor previo y el sintetizador infiere latches no deseados.",
+        "El circuito se convierte automáticamente en un multiplexor.",
+        "Todas las salidas se fuerzan a 1 lógico.",
+        "No ocurre nada porque case inicializa automáticamente en 0."
+      ],
+      "correcta": 0,
+      "explicacion": "En cada rama de case solo se asigna 1 de los 4 bits de y; si no se inicializa y = 4'b0000 al inicio del bloque always @(*), los 3 bits restantes quedan sin asignar e infieren latches."
+    },
+    {
+      "id": "u3t4-q3-mux8",
+      "pregunta": "¿Cuántas líneas de selección se requieren como mínimo para controlar un multiplexor 16:1?",
+      "opciones": [
+        "2 líneas de selección",
+        "3 líneas de selección",
+        "4 líneas de selección",
+        "16 líneas de selección"
+      ],
+      "correcta": 2,
+      "explicacion": "Un multiplexor 2^n:1 necesita n = log2(16) = 4 líneas de selección (S[3:0]) para direccionar sus 16 entradas."
+    }
+  ]
+}
