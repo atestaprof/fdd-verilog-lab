@@ -13,33 +13,53 @@ export const UNITS = [
     subtemas: [
       {
         codigo: '1.1',
+        slug: '1-1-estado-del-arte',
         titulo: 'Estado del arte de Sistemas Digitales',
-        simulador: 'Comparador analógico/digital y conversor de bases/Gray',
-        disponible: false,
+        simulador: 'Señal analógica vs. muestreada y cuantizada (2–8 bits y Nyquist)',
+        disponible: true,
+        route: '#tema/1-1-estado-del-arte',
+        dataFile: './data/temas/u1_t1.json',
+        quizCount: 3,
       },
       {
         codigo: '1.2',
+        slug: '1-2-algebra-boole',
         titulo: 'Álgebra de Boole',
-        simulador: 'Tabla de verdad, leyes de De Morgan y compuertas equivalentes',
-        disponible: false,
+        simulador: 'Evaluador booleano (A, B, C), leyes de De Morgan y verificación de equivalencia',
+        disponible: true,
+        route: '#tema/1-2-algebra-boole',
+        dataFile: './data/temas/u1_t2.json',
+        quizCount: 3,
       },
       {
         codigo: '1.3',
+        slug: '1-3-karnaugh',
         titulo: 'Método gráfico de Mapa de Karnaugh',
-        simulador: 'Mapa de Karnaugh interactivo (3 y 4 variables)',
-        disponible: false,
+        simulador: 'Mapa de Karnaugh interactivo (3 y 4 variables) con grupos toroidales y don\'t care',
+        disponible: true,
+        route: '#tema/1-3-karnaugh',
+        dataFile: './data/temas/u1_t3.json',
+        quizCount: 3,
       },
       {
         codigo: '1.4',
-        titulo: 'Método tabular de Quine-McCluskey',
-        simulador: 'Trazador paso a paso e implicantes primos esenciales',
-        disponible: false,
+        slug: '1-4-quine-mccluskey',
+        titulo: 'Método tabular de Quine-McCluskey (Práctica 1)',
+        simulador: 'Solucionador paso a paso (3, 4 y 5 variables) con implicantes primos esenciales y cobertura exacta',
+        disponible: true,
+        route: '#tema/1-4-quine-mccluskey',
+        dataFile: './data/temas/u1_t4.json',
+        quizCount: 3,
       },
       {
         codigo: '1.5',
+        slug: '1-5-problemas-combinatorios',
         titulo: 'Circuitos digitales combinatorios: problemas',
-        simulador: 'Diseño completo desde especificación hasta tabla de verdad',
-        disponible: false,
+        simulador: 'Caso integrador de alarma por mayoría (4 sensores) con diagrama SVG y Verilog',
+        disponible: true,
+        route: '#tema/1-5-problemas-combinatorios',
+        dataFile: './data/temas/u1_t5.json',
+        quizCount: 3,
       },
     ],
   },
@@ -208,8 +228,9 @@ export const PRACTICAS = [
     numero: 1,
     titulo: 'Método de minimización de Quine-McCluskey',
     unidades: 'U. I',
-    estacion: 'Trazador tabular paso a paso y matriz de implicantes primos (Tema 1.4).',
-    disponible: false,
+    estacion: 'Solucionador tabular paso a paso y tabla de cobertura de implicantes primos esenciales (Tema 1.4).',
+    disponible: true,
+    route: '#tema/1-4-quine-mccluskey',
   },
   {
     numero: 2,
@@ -263,8 +284,9 @@ export const PRACTICAS = [
     numero: 8,
     titulo: 'Aplicaciones con circuitos lógicos combinacionales en PLD',
     unidades: 'U. II, III',
-    estacion: 'Reto integrador combinacional que combina bloques de Unidad III.',
-    disponible: false,
+    estacion: 'Reto integrador combinacional: integra diseño completo desde especificación hasta Verilog (Tema 1.5 y Unidad III).',
+    disponible: true,
+    route: '#tema/1-5-problemas-combinatorios',
   },
   {
     numero: 9,
@@ -295,6 +317,11 @@ export function getTopicMetaBySlug(slug) {
 
 export function getRouteForGlossaryTopic(temaRelacionado) {
   const text = String(temaRelacionado || '');
+  if (text.startsWith('1.1')) return '#tema/1-1-estado-del-arte';
+  if (text.startsWith('1.2')) return '#tema/1-2-algebra-boole';
+  if (text.startsWith('1.3')) return '#tema/1-3-karnaugh';
+  if (text.startsWith('1.4')) return '#tema/1-4-quine-mccluskey';
+  if (text.startsWith('1.5')) return '#tema/1-5-problemas-combinatorios';
   if (text.startsWith('2.1')) return '#tema/2-1-escala-integracion';
   if (text.startsWith('2.2')) return '#tema/2-2-familias-logicas';
   if (text.startsWith('2.3')) return '#tema/2-3-pld';

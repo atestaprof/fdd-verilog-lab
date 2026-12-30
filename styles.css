@@ -2154,6 +2154,136 @@ pre code {
   font-weight: 800;
 }
 
+/* ==========================================================================
+   Componentes adicionales Fase 7: Mapa de Karnaugh y Quine-McCluskey
+   ========================================================================== */
+
+.kmap-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 6px;
+  max-width: 440px;
+}
+
+.kmap-corner,
+.kmap-axis {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--navy-900);
+  text-align: center;
+  padding: 4px 6px;
+}
+
+.kmap-cell {
+  width: 100%;
+  min-width: 68px;
+  min-height: 64px;
+  padding: 6px 5px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--navy-900);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  font-family: var(--font-mono);
+  transition: transform 0.1s ease, border-color 0.14s ease;
+}
+
+.kmap-cell:hover {
+  transform: translateY(-1px);
+  border-color: var(--navy-900);
+}
+
+.kmap-cell.val-x {
+  background: #fefce8;
+  color: #92400e;
+}
+
+.kmap-m-idx {
+  font-size: 10px;
+  color: var(--text-muted);
+  align-self: flex-start;
+}
+
+.kmap-val {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.kmap-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+  min-height: 15px;
+}
+
+.kmap-gtag {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 999px;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.kmap-group-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.kmap-group-chip.is-focused {
+  box-shadow: 0 0 0 2px rgba(15, 41, 66, 0.2);
+}
+
+.kmap-toroid-badge {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--simula-soft);
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.qm-step-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.qm-coverage-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.qm-coverage-table th,
+.qm-coverage-table td {
+  white-space: nowrap;
+  padding: 8px 9px;
+}
+
 .practice-card {
   background: var(--bg-surface);
   border: 1px solid var(--border);

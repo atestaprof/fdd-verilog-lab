@@ -1,0 +1,103 @@
+{
+  "slug": "1-3-karnaugh",
+  "unitId": 1,
+  "unitRoman": "I",
+  "codigo": "1.3",
+  "titulo": "Método gráfico de Mapa de Karnaugh",
+  "subtitulo": "Minimiza funciones booleanas de 3 y 4 variables (incluyendo condiciones don't care X) aprovechando la adyacencia en código Gray y los lazos toroidales.",
+  "badge": "Unidad I · Subtema 1.3",
+  "simulatorId": "kmap",
+  "prevRoute": {
+    "label": "1.2 Álgebra de Boole",
+    "href": "#tema/1-2-algebra-boole"
+  },
+  "nextRoute": {
+    "label": "1.4 Método Quine-McCluskey",
+    "href": "#tema/1-4-quine-mccluskey"
+  },
+  "aprende": {
+    "eyebrow": "Aprende · Minimización gráfica y adyacencia toroidal",
+    "heading": "Construcción, agrupamientos y adyacencia toroidal en Mapas de Karnaugh",
+    "lead": "El Mapa de Karnaugh reorganiza la tabla de verdad en una cuadrícula ordenada en código Gray (00, 01, 11, 10) de modo que toda pareja de celdas vecinas —incluyendo bordes opuestos y las 4 esquinas— difiere en exactamente 1 bit, permitiendo cancelar variables visualmente.",
+    "concepts": [
+      {
+        "title": "Ordenamiento Gray y adyacencia toroidal",
+        "text": "La secuencia 00 → 01 → 11 → 10 garantiza que celdas adyacentes compartan n-1 literales. Además, la fila superior es adyacente a la inferior y la columna izquierda es adyacente a la derecha (geometría de toroide): ¡las 4 esquinas forman un grupo válido de 4!"
+      },
+      {
+        "title": "Reglas de agrupamiento (Potencias de 2)",
+        "text": "Cada grupo rectangular debe contener exactamente 1, 2, 4, 8 o 16 celdas (potencias de 2) que valgan 1 o X. Mientras mayor es el grupo (2^k celdas), más variables (k) se eliminan del término producto."
+      },
+      {
+        "title": "Implicantes primos e implicantes primos esenciales",
+        "text": "Un implicante primo es un grupo que no puede expandirse más sin incluir un 0. Es esencial si cubre al menos un minitérmino 1 que ningún otro implicante primo cubre; todos los esenciales deben incluirse obligatoriamente."
+      },
+      {
+        "title": "Condiciones don't care (X)",
+        "text": "Representan combinaciones de entrada que nunca ocurren (p. ej. códigos 10–15 en BCD). Puedes incluir una X dentro de un grupo si ayuda a hacerlo más grande, pero nunca estás obligado a cubrir una X aislada."
+      }
+    ],
+    "tables": [
+      {
+        "title": "Tamaño de grupo vs. literales eliminados (Mapa de 4 variables A, B, C, D)",
+        "subtitle": "Cada duplicación del tamaño del lazo elimina 1 variable de la expresión SOP.",
+        "headers": ["Celdas en el grupo", "Variables eliminadas", "Literales restantes", "Ejemplo de término"],
+        "rows": [
+          ["1 celda (2⁰)", "0 variables", "4 literales", "A'·B·C'·D"],
+          ["2 celdas (2¹)", "1 variable", "3 literales", "A'·B·D"],
+          ["4 celdas (2²)", "2 variables", "2 literales", "B'·D' (las 4 esquinas)"],
+          ["8 celdas (2³)", "3 variables", "1 literal", "A"],
+          ["16 celdas (2⁴)", "4 variables", "Constante 1", "1 (tautología)"]
+        ]
+      }
+    ],
+    "callouts": [
+      {
+        "kind": "info",
+        "html": "<strong>Reto 1.3 (precargado en Simula):</strong> <code>F(A,B,C,D) = Σm(0,2,5,7,8,10,13,15) + d(1,6)</code>. Observa cómo las 4 esquinas <code>{0,2,8,10}</code> forman el grupo toroidal <strong><code>B'·D'</code></strong> y las 4 celdas centrales <code>{5,7,13,15}</code> forman <strong><code>B·D</code></strong>, dando <code>F = B'·D' + B·D</code> (sin siquiera necesitar los <em>don't cares</em>)."
+      }
+    ],
+    "nextStep": {
+      "tab": "simula",
+      "text": "Haz clic en las celdas del Mapa de Karnaugh de 3 o 4 variables en Simula para alternar 0 → 1 → X y explorar grupos toroidales coloreados en vivo."
+    }
+  },
+  "evalua": [
+    {
+      "id": "u1t3-q1-corners",
+      "pregunta": "En un Mapa de Karnaugh de 4 variables F(A, B, C, D) con filas AB y columnas CD en orden Gray (00, 01, 11, 10), ¿qué término simplificado representan las 4 esquinas juntas {m0, m2, m8, m10}?",
+      "opciones": [
+        "A'·C'",
+        "B'·D'",
+        "B·D",
+        "A·C"
+      ],
+      "correcta": 1,
+      "explicacion": "En {0000, 0010, 1000, 1010}, las variables A y C cambian (0 y 1), mientras que B = 0 y D = 0 permanecen constantes en las 4 esquinas → grupo toroidal B'·D'."
+    },
+    {
+      "id": "u1t3-q2-dontcare",
+      "pregunta": "¿Cuál es la regla correcta para utilizar las condiciones don't care (X) al minimizar un Mapa de Karnaugh?",
+      "opciones": [
+        "Es obligatorio cubrir todas las X del mapa aunque no haya unos cerca.",
+        "Las X se tratan siempre como 0 y nunca pueden incluirse en un grupo.",
+        "Se pueden incluir como 1 únicamente cuando permiten agrandar un grupo que cubre al menos un 1, y se ignoran si no aportan simplificación.",
+        "Solo pueden usarse en mapas de 2 variables."
+      ],
+      "correcta": 2,
+      "explicacion": "Las X son comodines opcionales: amplían grupos que cubren minitérminos reales (1), pero nunca deben crear un grupo adicional innecesario para cubrir solo X."
+    },
+    {
+      "id": "u1t3-q3-group-size",
+      "pregunta": "¿Por qué un grupo de 6 celdas adyacentes con valor 1 NO es un lazo válido en un Mapa de Karnaugh?",
+      "opciones": [
+        "Porque 6 no es una potencia de 2 (los tamaños válidos son 1, 2, 4, 8, 16) y no corresponde a un único término producto booleano.",
+        "Porque los mapas de Karnaugh solo admiten grupos de 2 celdas.",
+        "Porque 6 es un número par.",
+        "Porque las celdas centrales no pueden agruparse con los bordes."
+      ],
+      "correcta": 0,
+      "explicacion": "Cada variable eliminada duplica el número de celdas del grupo, por lo que todo implicante booleano cubre exactamente 2^k celdas (1, 2, 4, 8, 16). Un bloque de 6 debe cubrirse con dos grupos traslapados de 4."
+    }
+  ]
+}

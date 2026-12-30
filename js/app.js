@@ -85,7 +85,7 @@ function renderSidebarUnits() {
     const hasActiveTopic = u.subtemas.some((s) => s.slug && currentHash.startsWith(`#tema/${s.slug}`));
     const isOpen = openMap.has(u.id)
       ? openMap.get(u.id)
-      : u.id === 2 || u.id === 3 || u.id === 4 || isUnitRoute || hasActiveTopic;
+      : u.id === 1 || isUnitRoute || hasActiveTopic;
 
     const subItems = u.subtemas
       .map((s) => {
@@ -240,13 +240,15 @@ function renderPortada() {
           <div class="unit-card-footer">
             <a class="btn btn-secondary btn-sm" href="#unidad/${u.id}">Ver temario de Unidad ${u.roman}</a>
             ${
-              u.id === 2
-                ? `<a class="btn btn-primary btn-sm" href="#tema/2-1-escala-integracion">Iniciar Unidad II →</a>`
-                : u.id === 3
-                  ? `<a class="btn btn-primary btn-sm" href="#tema/3-1-sumador-restador">Iniciar Unidad III →</a>`
-                  : u.id === 4
-                    ? `<a class="btn btn-primary btn-sm" href="#tema/4-1-multivibradores">Iniciar Unidad IV →</a>`
-                    : ''
+              u.id === 1
+                ? `<a class="btn btn-primary btn-sm" href="#tema/1-1-estado-del-arte">Iniciar Unidad I →</a>`
+                : u.id === 2
+                  ? `<a class="btn btn-primary btn-sm" href="#tema/2-1-escala-integracion">Iniciar Unidad II →</a>`
+                  : u.id === 3
+                    ? `<a class="btn btn-primary btn-sm" href="#tema/3-1-sumador-restador">Iniciar Unidad III →</a>`
+                    : u.id === 4
+                      ? `<a class="btn btn-primary btn-sm" href="#tema/4-1-multivibradores">Iniciar Unidad IV →</a>`
+                      : ''
             }
           </div>
         </div>
@@ -264,14 +266,13 @@ function renderPortada() {
           Verilog HDL sintetizable y dispositivos lógicos programables bajo el modelo <strong>Aprende · Simula · Evalúa</strong>.
         </p>
         <div class="hero-actions">
-          <a href="#unidad/2" class="btn btn-gold">★ Explorar Unidad II (2.1 – 2.4)</a>
-          <a href="#unidad/3" class="btn btn-ghost-light">Unidad III (3.1 – 3.5)</a>
-          <a href="#unidad/4" class="btn btn-ghost-light">Unidad IV (4.1 – 4.5)</a>
-          <a href="#glosario" class="btn btn-ghost-light">Glosario</a>
+          <a href="#unidad/1" class="btn btn-gold">★ Iniciar Unidad I (1.1 – 1.5)</a>
+          <a href="#practicas" class="btn btn-ghost-light">9 Prácticas activas</a>
+          <a href="#glosario" class="btn btn-ghost-light">Glosario (30 términos)</a>
         </div>
         <div class="hero-pills">
-          <span class="hero-pill">Unidades II, III y IV completas (13 estaciones)</span>
-          <span class="hero-pill">43 reactivos autocalificables</span>
+          <span class="hero-pill">4 Unidades completas (18 estaciones)</span>
+          <span class="hero-pill">58 reactivos autocalificables</span>
           <span class="hero-pill">100 % estático · GitHub Pages</span>
         </div>
       </div>
@@ -313,8 +314,8 @@ function renderPortada() {
           <span class="stat-label">Avance general (4 unidades)</span>
         </div>
         <div class="stat-tile">
-          <span class="stat-value">${m.unitsPercent[2]} % · ${m.unitsPercent[3]} % · ${m.unitsPercent[4]} %</span>
-          <span class="stat-label">Unidades II · III · IV</span>
+          <span class="stat-value" style="font-size:15px;white-space:nowrap;">${m.unitsPercent[1]}·${m.unitsPercent[2]}·${m.unitsPercent[3]}·${m.unitsPercent[4]}%</span>
+          <span class="stat-label">Unidades I · II · III · IV</span>
         </div>
         <div class="stat-tile">
           <span class="stat-value">${m.totalCorrect} / ${m.totalQuiz}</span>
@@ -322,7 +323,7 @@ function renderPortada() {
         </div>
         <div class="stat-tile">
           <span class="stat-value">${m.completedTopics} / ${m.activeTopicsCount}</span>
-          <span class="stat-label">Temas activos al 100 %</span>
+          <span class="stat-label">Temas al 100 %</span>
         </div>
       </div>
 
@@ -340,7 +341,7 @@ function renderPortada() {
     <section class="section-block" aria-labelledby="units-heading">
       <h2 id="units-heading" class="section-heading">Las cuatro unidades temáticas</h2>
       <p class="section-lead">
-        Las <strong>Unidades II, III y IV</strong> ya cuentan con sus 13 estaciones interactivas completas (2.1–2.4, 3.1–3.5 y 4.1–4.5).
+        Temario oficial completo: las <strong>4 Unidades Temáticas</strong> cuentan con sus <strong>18 estaciones interactivas</strong> (Aprende · Simula · Evalúa).
       </p>
       <div class="units-grid">${unitCardsHtml}</div>
     </section>
@@ -446,7 +447,9 @@ function renderPracticas() {
         p.disponible && p.route
           ? `<div style="margin-top:auto;padding-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
               <a class="btn btn-primary btn-sm" href="${p.route}">Abrir estación interactiva →</a>
+              ${p.numero === 1 ? `<a class="btn btn-secondary btn-sm" href="#tema/1-3-karnaugh">Mapa de Karnaugh (1.3)</a>` : ''}
               ${p.numero === 2 ? `<a class="btn btn-secondary btn-sm" href="#tema/2-3-pld">Matriz PLD (2.3)</a>` : ''}
+              ${p.numero === 8 ? `<a class="btn btn-secondary btn-sm" href="#unidad/3">Bloques U. III</a>` : ''}
               ${p.numero === 9 ? `<a class="btn btn-secondary btn-sm" href="#tema/4-3-latches">Latches (4.3)</a>` : ''}
             </div>`
           : ''
@@ -458,8 +461,8 @@ function renderPracticas() {
     <section class="card section-block">
       <h1 class="section-heading">Prácticas oficiales de laboratorio (1 a 9)</h1>
       <p class="section-lead" style="margin-bottom:0;">
-        Catálogo oficial del programa de Fundamentos de Diseño Digital (ESCOM-IPN, 27 horas prácticas).
-        Las <strong>Prácticas 2 a 7 y la Práctica 9</strong> ya enlazan con sus estaciones interactivas de las Unidades II, III y IV.
+        Catálogo oficial completo del programa de Fundamentos de Diseño Digital (ESCOM-IPN, 27 horas prácticas).
+        Las <strong>9 prácticas oficiales</strong> ya enlazan directamente con sus estaciones interactivas.
       </p>
     </section>
 

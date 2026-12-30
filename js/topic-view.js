@@ -24,6 +24,11 @@ import { mountIntegrationSimulator } from './simulators/sim-integration.js';
 import { mountLogicFamiliesSimulator } from './simulators/sim-logicfamilies.js';
 import { mountPldSimulator } from './simulators/sim-pld.js';
 import { mountHdlStylesSimulator } from './simulators/sim-hdlstyles.js';
+import { mountAdcSimulator } from './simulators/sim-adc.js';
+import { mountBoolAlgSimulator } from './simulators/sim-boolalg.js';
+import { mountKmapSimulator } from './simulators/sim-kmap.js';
+import { mountQmSimulator } from './simulators/sim-qm.js';
+import { mountCombProblemSimulator } from './simulators/sim-combproblem.js';
 
 const SIMULATORS = {
   multivibrator: mountMultivibratorSimulator,
@@ -39,6 +44,11 @@ const SIMULATORS = {
   logicfamilies: mountLogicFamiliesSimulator,
   pld: mountPldSimulator,
   hdlstyles: mountHdlStylesSimulator,
+  adc: mountAdcSimulator,
+  boolalg: mountBoolAlgSimulator,
+  kmap: mountKmapSimulator,
+  qm: mountQmSimulator,
+  combproblem: mountCombProblemSimulator,
 };
 
 const topicDataCache = new Map();

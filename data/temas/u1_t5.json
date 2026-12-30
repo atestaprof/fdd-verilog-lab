@@ -1,0 +1,119 @@
+{
+  "slug": "1-5-problemas-combinatorios",
+  "unitId": 1,
+  "unitRoman": "I",
+  "codigo": "1.5",
+  "titulo": "Circuitos digitales combinatorios: problemas",
+  "subtitulo": "Aplica la metodología completa de diseño digital —especificación, tabla de verdad, minimización, diagrama lógico y Verilog-2001— en un caso integrador real.",
+  "badge": "Unidad I · Subtema 1.5",
+  "simulatorId": "combproblem",
+  "prevRoute": {
+    "label": "1.4 Método Quine-McCluskey",
+    "href": "#tema/1-4-quine-mccluskey"
+  },
+  "nextRoute": null,
+  "aprende": {
+    "eyebrow": "Aprende · Metodología completa de diseño combinacional",
+    "heading": "Caso integrador: Sistema de Alarma por Mayoría de 4 Sensores en Verilog",
+    "lead": "Todo problema de diseño combinatorio sigue un flujo disciplinado de 5 etapas: (1) formalizar entradas y salidas, (2) construir la tabla de verdad, (3) minimizar con K-Map o Quine-McCluskey, (4) trazar el diagrama de compuertas y (5) describir y simular en Verilog-2001 verificando equivalencia total.",
+    "concepts": [
+      {
+        "title": "1. Especificación verbal del caso integrador",
+        "text": "Una planta industrial vigila 4 sensores digitales: A y B (sensores críticos de temperatura y presión) más C y D (sensores auxiliares). La alarma F se activa si al menos 3 sensores están en 1 (mayoría ≥ 3 de 4), O si ambos sensores críticos A y B se activan simultáneamente."
+      },
+      {
+        "title": "2. Minitérminos de la tabla de verdad",
+        "text": "Evaluando las 16 combinaciones m0..m15, la especificación se cumple exactamente en 6 casos: m7 (0111), m11 (1011), m12 (1100), m13 (1101), m14 (1110) y m15 (1111) → F = Σm(7, 11, 12, 13, 14, 15)."
+      },
+      {
+        "title": "3. Minimización por K-Map / Quine-McCluskey",
+        "text": "Al agrupar los 6 minitérminos se obtienen exactamente 3 implicantes primos esenciales: {m12,m13,m14,m15} = AB, {m11,m15} = ACD y {m7,m15} = BCD. Ecuación mínima: F = AB + ACD + BCD."
+      },
+      {
+        "title": "4. Verificación formal en Verilog-2001",
+        "text": "Comparar en el mismo testbench el modelo conductual directo de la especificación (alarm_majority_spec) contra el circuito minimizado (alarm_majority_min) sobre las 16 combinaciones demuestra matemáticamente 0 errores."
+      }
+    ],
+    "formulas": [
+      {
+        "title": "Forma canónica (SOP)",
+        "expr": "F(A,B,C,D) = Σm(7, 11, 12, 13, 14, 15)",
+        "desc": "6 minitérminos de 4 literales (24 literales sin minimizar)."
+      },
+      {
+        "title": "Forma mínima SOP (3 implicantes esenciales)",
+        "expr": "F = A·B + A·C·D + B·C·D",
+        "desc": "Reduce de 24 a solo 8 literales y 2 niveles de compuertas (AND-OR)."
+      },
+      {
+        "title": "Forma factorizada multinivel",
+        "expr": "F = A·B + C·D·(A + B)",
+        "desc": "Ahorra aún más compuertas compartiendo el subproducto C·D."
+      }
+    ],
+    "codeBlocks": [
+      {
+        "title": "Especificación conductual vs. circuito minimizado (hdl/u1/alarm_majority_4in.v)",
+        "desc": "Muestra cómo ambos módulos sintetizan exactamente el mismo hardware combinacional libre de latches bajo Verilog-2001.",
+        "filename": "alarm_majority_4in.v",
+        "code": "`timescale 1ns/1ps\n\n// ============================================================================\n// Subtema 1.5: Caso integrador — Sistema de Alarma por Mayoria de 4 Sensores\n// Especificacion:\n//   alarm = 1 si al menos 3 de los 4 sensores (a, b, c, d) estan activos,\n//   O si los dos sensores criticos (a y b) se activan simultaneamente.\n//   Minitermimos: Sum m(7, 11, 12, 13, 14, 15)\n//   Ecuacion minima (K-Map / Quine-McCluskey):\n//     alarm = (a & b) | (a & c & d) | (b & c & d)\n// ============================================================================\n\n// 1. Implementacion conductual directa desde la especificacion verbal (cero latches)\nmodule alarm_majority_spec (\n    input  wire a,\n    input  wire b,\n    input  wire c,\n    input  wire d,\n    output reg  alarm\n);\n    reg [2:0] active_count;\n\n    always @(*) begin\n        // Valores por defecto al inicio del bloque (garantiza cero latches)\n        alarm        = 1'b0;\n        active_count = {2'b00, a} + {2'b00, b} + {2'b00, c} + {2'b00, d};\n\n        if ((active_count >= 3'd3) || (a && b))\n            alarm = 1'b1;\n    end\nendmodule\n\n// 2. Implementacion minimizada por Mapa de Karnaugh / Quine-McCluskey\nmodule alarm_majority_min (\n    input  wire a,\n    input  wire b,\n    input  wire c,\n    input  wire d,\n    output wire alarm\n);\n    assign alarm = (a & b) | (a & c & d) | (b & c & d);\nendmodule",
+        "collapsible": false
+      },
+      {
+        "title": "Testbench exhaustivo de equivalencia (hdl/u1/tb_alarm_majority_4in.v)",
+        "desc": "Compila y simula las 16 combinaciones con: iverilog -g2001 -Wall -o /tmp/sim_u1.vvp hdl/u1/alarm_majority_4in.v hdl/u1/tb_alarm_majority_4in.v && vvp /tmp/sim_u1.vvp",
+        "filename": "tb_alarm_majority_4in.v",
+        "code": "`timescale 1ns/1ps\n\nmodule tb_alarm_majority_4in;\n    reg  a, b, c, d;\n    wire alarm_spec;\n    wire alarm_min;\n\n    integer i;\n    integer errors;\n    reg exp_alarm;\n\n    alarm_majority_spec u_spec (.a(a), .b(b), .c(c), .d(d), .alarm(alarm_spec));\n    alarm_majority_min  u_min  (.a(a), .b(b), .c(c), .d(d), .alarm(alarm_min));\n\n    initial begin\n        errors = 0;\n\n        // Verificacion exhaustiva de las 16 combinaciones (m0..m15)\n        for (i = 0; i < 16; i = i + 1) begin\n            {a, b, c, d} = i[3:0];\n            #1;\n\n            exp_alarm = (i == 7 || i == 11 || i == 12 || i == 13 || i == 14 || i == 15) ? 1'b1 : 1'b0;\n\n            if (alarm_spec !== exp_alarm || alarm_min !== exp_alarm) begin\n                $display(\"ERROR [m%0d abcd=%b]: spec=%b min=%b esperaba=%b\",\n                         i, i[3:0], alarm_spec, alarm_min, exp_alarm);\n                errors = errors + 1;\n            end\n        end\n\n        if (errors == 0)\n            $display(\"PASS: Todas las 16 pruebas de alarm_majority_4in aprobadas (0 errores).\");\n        else\n            $display(\"FAIL: Se detectaron %0d errores en alarm_majority_4in.\", errors);\n\n        $finish;\n    end\nendmodule",
+        "collapsible": true
+      }
+    ],
+    "callouts": [
+      {
+        "kind": "info",
+        "html": "<strong>Cierre de Unidad I:</strong> al dominar este flujo completo ya puedes enfrentar cualquier bloque combinacional de la <a href=\"#unidad/3\"><strong>Unidad III</strong></a> e implementarlo en FPGA con los fundamentos de la <a href=\"#unidad/2\"><strong>Unidad II</strong></a>."
+      }
+    ],
+    "nextStep": {
+      "tab": "simula",
+      "text": "Acciona los 4 sensores A, B, C, D en el banco de pruebas de Simula para observar el diagrama lógico SVG, el minitérmino activo y la sentencia Verilog en vivo."
+    }
+  },
+  "evalua": [
+    {
+      "id": "u1t5-q1-minterms",
+      "pregunta": "En el problema integrador alarm_majority_4in (alarma si ≥ 3 sensores activos O si A = B = 1), ¿qué valor toma alarm para la entrada ABCD = 1100 (m12)?",
+      "opciones": [
+        "0, porque solo hay 2 sensores activos.",
+        "1, porque los dos sensores críticos A y B están activos simultáneamente (término AB).",
+        "Indeterminado (X).",
+        "Solo se activa en el siguiente flanco de reloj."
+      ],
+      "correcta": 1,
+      "explicacion": "Aunque únicamente 2 sensores están en 1, corresponden a A y B (sensores críticos), cumpliendo la regla prioritaria AB = 1 → m12 produce alarm = 1."
+    },
+    {
+      "id": "u1t5-q2-min-eq",
+      "pregunta": "¿Cuál es la expresión booleana SOP mínima equivalente a F(A,B,C,D) = Σm(7, 11, 12, 13, 14, 15)?",
+      "opciones": [
+        "F = A + B + C + D",
+        "F = A·B + A·C·D + B·C·D",
+        "F = A·B·C·D",
+        "F = A'·B' + C·D"
+      ],
+      "correcta": 1,
+      "explicacion": "Los tres implicantes primos esenciales son AB (cubre 12,13,14,15), ACD (cubre 11,15) y BCD (cubre 7,15), resultando F = AB + ACD + BCD."
+    },
+    {
+      "id": "u1t5-q3-verify",
+      "pregunta": "Al verificar un diseño combinacional en Verilog-2001, ¿por qué conviene comparar en el testbench el módulo minimizado contra un modelo conductual de referencia (golden model)?",
+      "opciones": [
+        "Porque Verilog no permite simular compuertas AND y OR directamente.",
+        "Porque garantiza automáticamente que la simplificación algebraica o por K-Map no introdujo errores lógicos en ninguna combinación de entrada.",
+        "Porque reduce la frecuencia de reloj del testbench.",
+        "Porque añade latches de seguridad a las salidas."
+      ],
+      "correcta": 1,
+      "explicacion": "Contrastando el circuito minimizado contra el modelo de especificación (golden model) en todas las combinaciones de la tabla de verdad se prueba equivalencia funcional al 100 %."
+    }
+  ]
+}

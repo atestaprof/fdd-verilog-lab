@@ -1,0 +1,116 @@
+{
+  "slug": "1-1-estado-del-arte",
+  "unitId": 1,
+  "unitRoman": "I",
+  "codigo": "1.1",
+  "titulo": "Estado del arte de Sistemas Digitales",
+  "subtitulo": "Distingue el procesamiento analógico del digital, comprende el muestreo y la cuantización binaria y ubica el papel actual de embebidos, IoT, SoCs y FPGAs.",
+  "badge": "Unidad I · Subtema 1.1",
+  "simulatorId": "adc",
+  "prevRoute": null,
+  "nextRoute": {
+    "label": "1.2 Álgebra de Boole",
+    "href": "#tema/1-2-algebra-boole"
+  },
+  "aprende": {
+    "eyebrow": "Aprende · De señales analógicas a sistemas digitales modernos",
+    "heading": "¿Por qué el mundo moderno opera en binario y cómo digitalizamos señales?",
+    "lead": "Las magnitudes físicas (sonido, temperatura, presión, luz) son continuas en tiempo y amplitud (analógicas). Los sistemas digitales convierten esas señales mediante muestreo y cuantización a palabras binarias {0, 1}, logrando alta inmunidad al ruido, almacenamiento exacto y procesamiento programable a gran escala.",
+    "concepts": [
+      {
+        "title": "Señal analógica vs. señal digital",
+        "text": "Una señal analógica toma infinitos valores continuos; cualquier perturbación eléctrica altera directamente la información. Una señal digital discretiza tiempo (muestreo) y amplitud (cuantización en n bits), tolerando ruido dentro de amplios márgenes."
+      },
+      {
+        "title": "Muestreo (Teorema de Nyquist-Shannon)",
+        "text": "Para reconstruir fielmente una señal de frecuencia máxima f_max sin distorsión (aliasing), la frecuencia de muestreo debe cumplir fs ≥ 2 · f_max."
+      },
+      {
+        "title": "Cuantización y resolución en bits",
+        "text": "Un convertidor analógico-digital (ADC) de n bits divide el rango completo en 2^n niveles discretos. Aumentar n reduce el paso de cuantización Δ = V_FS / (2^n - 1) y el error máximo (±Δ/2)."
+      },
+      {
+        "title": "Panorama actual: Embebidos, IoT, SoC, FPGA y Edge AI",
+        "text": "Hoy los sistemas digitales abarcan desde microcontroladores de bajo consumo para IoT y sensores inteligentes hasta SoCs multinúcleo, aceleradores de IA en el borde (Edge AI) y FPGAs reconfigurables diseñadas con Verilog/VHDL."
+      }
+    ],
+    "formulas": [
+      {
+        "title": "Niveles discretos con n bits",
+        "expr": "N = 2^n",
+        "desc": "Ejemplo: 2 bits → 4 niveles; 4 bits → 16 niveles; 8 bits → 256 niveles."
+      },
+      {
+        "title": "Criterio de Nyquist",
+        "expr": "f_s ≥ 2 · f_max",
+        "desc": "Si f_s < 2·f_max aparece aliasing (frecuencias falsas irreversibles)."
+      },
+      {
+        "title": "Error máximo de cuantización",
+        "expr": "|e_q|_max = Δ / 2 = V_FS / (2 · (2^n - 1))",
+        "desc": "Cada bit adicional reduce aproximadamente a la mitad el error de cuantización."
+      }
+    ],
+    "tables": [
+      {
+        "title": "Comparativa de plataformas digitales modernas",
+        "subtitle": "Cómo elegir la arquitectura digital adecuada según flexibilidad, velocidad y volumen.",
+        "headers": ["Plataforma", "Paralelismo", "Reconfigurabilidad", "Ejemplos cotidianos"],
+        "rows": [
+          ["Microcontrolador (MCU)", "Secuencial (1 núcleo)", "Por firmware (C/C++)", "Electrodomésticos, nodos IoT, automatización básica"],
+          ["SoC (System on Chip)", "Multinúcleo + GPU/NPU", "Por software/SO", "Teléfonos inteligentes, cámaras Edge AI, automotriz"],
+          ["FPGA", "Hardware masivo paralelo", "Por bitstream (Verilog/VHDL)", "Telecomunicaciones 5G, radar, prototipado ASIC, visión"],
+          ["ASIC", "Hardware dedicado máximo", "Fijo de fábrica", "Aceleradores de centros de datos, procesadores masivos"]
+        ]
+      }
+    ],
+    "callouts": [
+      {
+        "kind": "info",
+        "html": "<strong>Sistemas numéricos esenciales:</strong> en diseño digital alternarás constantemente entre <strong>binario</strong> (<code>4'b1010</code>), <strong>hexadecimal</strong> (<code>4'hA</code>, 4 bits por dígito), <strong>BCD</strong> y <strong>código Gray</strong> (donde valores adyacentes cambian en 1 solo bit)."
+      }
+    ],
+    "nextStep": {
+      "tab": "simula",
+      "text": "Ajusta los deslizadores de resolución (2–8 bits) y frecuencia de muestreo en Simula para observar el error de cuantización y el efecto de aliasing en vivo."
+    }
+  },
+  "evalua": [
+    {
+      "id": "u1t1-q1-bits",
+      "pregunta": "Un convertidor analógico-digital (ADC) tiene una resolución de 6 bits. ¿Cuántos niveles discretos distintos puede representar?",
+      "opciones": [
+        "12 niveles",
+        "32 niveles",
+        "64 niveles",
+        "128 niveles"
+      ],
+      "correcta": 2,
+      "explicacion": "Con n = 6 bits se representan exactamente 2^6 = 64 niveles discretos (del código 000000 al 111111)."
+    },
+    {
+      "id": "u1t1-q2-nyquist",
+      "pregunta": "Deseas muestrear una señal analógica cuya componente de frecuencia más alta es f_max = 4 kHz sin sufrir aliasing. ¿Cuál es la frecuencia mínima de muestreo f_s según Nyquist?",
+      "opciones": [
+        "2 kHz",
+        "4 kHz",
+        "8 kHz",
+        "16 kHz"
+      ],
+      "correcta": 2,
+      "explicacion": "El teorema de Nyquist exige f_s ≥ 2 · f_max = 2 × 4 kHz = 8 kHz (precisamente la tasa clásica de telefonía digital PCM)."
+    },
+    {
+      "id": "u1t1-q3-advantage",
+      "pregunta": "¿Cuál es una ventaja fundamental de representar y procesar información en forma digital binaria frente a circuitos puramente analógicos?",
+      "opciones": [
+        "Elimina por completo el consumo de energía eléctrica.",
+        "Ofrece alta inmunidad al ruido, almacenamiento/copia exactos sin degradación y reconfigurabilidad mediante hardware programable (FPGA) o software.",
+        "No requiere jamás conversión analógico-digital al interactuar con sensores físicos.",
+        "Permite infinitos niveles de voltaje por cada bit."
+      ],
+      "correcta": 1,
+      "explicacion": "La representación binaria tolera interferencias dentro de los márgenes de ruido, permite reproducir datos sin pérdida generacional y se implementa fácilmente en sistemas programables y FPGAs."
+    }
+  ]
+}

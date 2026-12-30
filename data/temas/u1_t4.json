@@ -1,0 +1,102 @@
+{
+  "slug": "1-4-quine-mccluskey",
+  "unitId": 1,
+  "unitRoman": "I",
+  "codigo": "1.4",
+  "titulo": "Método tabular de Quine-McCluskey (Práctica 1)",
+  "subtitulo": "Aplica el algoritmo tabular exacto de minimización: agrupación por unos, combinación binaria, implicantes primos y tabla de cobertura esencial.",
+  "badge": "Unidad I · Subtema 1.4 · Práctica 1",
+  "simulatorId": "qm",
+  "prevRoute": {
+    "label": "1.3 Mapa de Karnaugh",
+    "href": "#tema/1-3-karnaugh"
+  },
+  "nextRoute": {
+    "label": "1.5 Problemas combinatorios",
+    "href": "#tema/1-5-problemas-combinatorios"
+  },
+  "aprende": {
+    "eyebrow": "Aprende · Minimización tabular exacta (Práctica 1)",
+    "heading": "El algoritmo de Quine-McCluskey paso a paso",
+    "lead": "Cuando una función supera 4 variables, los Mapas de Karnaugh pierden claridad visual. El método de Quine-McCluskey reemplaza la inspección gráfica por un algoritmo tabular 100 % sistemático y programable que garantiza encontrar todos los implicantes primos y la cobertura SOP mínima.",
+    "concepts": [
+      {
+        "title": "Paso 1 · Agrupación por peso de Hamming (número de unos)",
+        "text": "Se listan en binario todos los minitérminos (m) junto con los don't cares (d), agrupándolos según cuántos bits en 1 contienen (grupo 0, grupo 1, ..., grupo n). Solo los grupos consecutivos pueden diferir en 1 bit."
+      },
+      {
+        "title": "Paso 2 · Combinación iterativa (Implicantes Primos)",
+        "text": "Se comparan pares de grupos adyacentes: si difieren en exactamente 1 posición, se combinan sustituyendo ese bit por un guion (-) y se marcan (✓) los originales. Todo término que ya no pueda combinarse en ninguna ronda es un Implicante Primo."
+      },
+      {
+        "title": "Paso 3 · Tabla de cobertura (solo columnas m)",
+        "text": "Se construye una matriz con los Implicantes Primos en filas y ÚNICAMENTE los minitérminos reales m en columnas (los don't cares d se excluyen de las columnas obligatorias). Si una columna solo tiene una marca ×, su fila es un Implicante Primo Esencial."
+      },
+      {
+        "title": "Paso 4 · Reducción final y casos cíclicos",
+        "text": "Se seleccionan todos los esenciales y se tachan sus columnas cubiertas. Si quedan columnas sin cubrir (cobertura cíclica), se aplica búsqueda mínima exacta / método de Petrick para elegir el menor conjunto de implicantes y literales."
+      }
+    ],
+    "tables": [
+      {
+        "title": "Reglas de casos frontera y manejo de don't cares (d) en Quine-McCluskey",
+        "subtitle": "Criterios exactos que debe respetar toda implementación rigurosa del algoritmo (y tu Práctica 1).",
+        "headers": ["Caso", "Condición", "Resultado / Acción correcta"],
+        "rows": [
+          ["Traslape m ∩ d", "Un índice aparece tanto en m como en d", "Se prioriza m (se elimina automáticamente de d)"],
+          ["Función nula", "m está vacío (aunque d contenga índices)", "F = 0 (constante 1'b0)"],
+          ["Tautología", "m ∪ d cubre las 2^n combinaciones (y m ≠ ∅)", "F = 1 (constante 1'b1)"],
+          ["Tabla de cobertura", "Selección de columnas obligatorias", "Solo incluye m; nunca exige cubrir columnas de d"]
+        ]
+      }
+    ],
+    "callouts": [
+      {
+        "kind": "info",
+        "html": "<strong>Práctica 1 / Reto 1.4 precargado:</strong> prueba en Simula el caso oficial <code>F(A,B,C,D) = Σm(0,1,2,5,6,7,8,9,10,14)</code> y recorre paso a paso las rondas de combinación hasta identificar los implicantes primos esenciales en la tabla de cobertura."
+      }
+    ],
+    "nextStep": {
+      "tab": "simula",
+      "text": "Abre el Solucionador paso a paso de Quine-McCluskey (3, 4 y 5 variables) en Simula para ingresar tus propios minitérminos/don't cares o explorar el preset de 5 variables (A–E)."
+    }
+  },
+  "evalua": [
+    {
+      "id": "u1t4-q1-combine",
+      "pregunta": "En Quine-McCluskey, ¿cuándo pueden combinarse dos términos binarios de grupos consecutivos y cómo se representa el bit que cambia?",
+      "opciones": [
+        "Cuando difieren en exactamente 1 bit (en la misma posición los guiones previos coinciden), reemplazando ese bit por un guion (-).",
+        "Cuando difieren en exactamente 2 bits, reemplazando ambos por 0.",
+        "Cuando tienen exactamente el mismo número de unos.",
+        "Solo cuando ambos provienen de términos don't care."
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación aplica el teorema X·Y + X·Y' = X: dos términos deben coincidir en n-1 posiciones (incluyendo guiones existentes) y diferir en exactamente 1 bit, el cual se elimina marcándolo con '-'."
+    },
+    {
+      "id": "u1t4-q2-dontcare-table",
+      "pregunta": "Al resolver una función con minitérminos m y términos don't care d mediante Quine-McCluskey, ¿en qué etapa participan los términos d?",
+      "opciones": [
+        "No participan en ninguna etapa.",
+        "Participan en las rondas de combinación para formar implicantes primos más grandes, pero se EXCLUYEN de las columnas obligatorias en la tabla de cobertura.",
+        "Se incluyen solo en la tabla de cobertura y se excluyen de las combinaciones.",
+        "Fuerzan siempre que la salida mínima sea F = 1."
+      ],
+      "correcta": 1,
+      "explicacion": "Los don't cares ayudan a generar implicantes primos con menos literales durante las rondas de combinación, pero en la tabla de cobertura solo es obligatorio cubrir los minitérminos reales m."
+    },
+    {
+      "id": "u1t4-q3-essential",
+      "pregunta": "En la tabla de cobertura de Quine-McCluskey, ¿cómo se identifica de inmediato un Implicante Primo Esencial (EPI)?",
+      "opciones": [
+        "Es la fila que tiene más guiones (-).",
+        "Es el implicante cuya fila contiene la única marca (×) en al menos una columna de minitérmino m.",
+        "Es siempre el primer implicante de la tabla.",
+        "Es un implicante que no cubre ningún minitérmino m."
+      ],
+      "correcta": 1,
+      "explicacion": "Si una columna m tiene una sola ×, únicamente ese implicante primo puede cubrir dicho minitérmino, por lo que es indispensable (esencial) en la expresión mínima."
+    }
+  ]
+}

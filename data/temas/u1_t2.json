@@ -1,0 +1,128 @@
+{
+  "slug": "1-2-algebra-boole",
+  "unitId": 1,
+  "unitRoman": "I",
+  "codigo": "1.2",
+  "titulo": "Álgebra de Boole",
+  "subtitulo": "Aplica postulados, teoremas fundamentales, Leyes de De Morgan y formas canónicas (SOP / POS) para analizar y simplificar funciones lógicas.",
+  "badge": "Unidad I · Subtema 1.2",
+  "simulatorId": "boolalg",
+  "prevRoute": {
+    "label": "1.1 Estado del arte",
+    "href": "#tema/1-1-estado-del-arte"
+  },
+  "nextRoute": {
+    "label": "1.3 Mapa de Karnaugh",
+    "href": "#tema/1-3-karnaugh"
+  },
+  "aprende": {
+    "eyebrow": "Aprende · Postulados, De Morgan y formas canónicas",
+    "heading": "Leyes del Álgebra de Boole, De Morgan y formas canónicas SOP / POS",
+    "lead": "El Álgebra de Boole define la matemática formal sobre {0, 1} con las operaciones AND (·), OR (+) y NOT ('). Sus teoremas permiten transformar expresiones complejas en circuitos con menos compuertas, menor área y menor retardo de propagación.",
+    "concepts": [
+      {
+        "title": "Leyes de De Morgan (Transformación NAND / NOR)",
+        "text": "Permiten convertir productos negados en sumas de negados y viceversa: (A·B)' = A' + B' y (A+B)' = A' · B'. Son la clave para implementar cualquier circuito únicamente con compuertas universales NAND o NOR."
+      },
+      {
+        "title": "Absorción, idempotencia y consenso",
+        "text": "Teoremas como A + A = A (idempotencia), A + AB = A (absorción), A + A'B = A + B y AB + A'C + BC = AB + A'C (consenso) eliminan términos redundantes directamente."
+      },
+      {
+        "title": "Forma canónica Suma de Productos (SOP · Minitérminos)",
+        "text": "Expresa una función como suma (OR) de los minitérminos (productos con todas las variables) donde F = 1, denotada como F = Σm(...)."
+      },
+      {
+        "title": "Forma canónica Producto de Sumas (POS · Maxitérminos)",
+        "text": "Expresa la misma función como producto (AND) de los maxitérminos (sumas con todas las variables) donde F = 0, denotada como F = ΠM(...)."
+      }
+    ],
+    "formulas": [
+      {
+        "title": "1.ª Ley de De Morgan",
+        "expr": "(A · B)' = A' + B'",
+        "desc": "Una compuerta NAND equivale a una OR con entradas negadas."
+      },
+      {
+        "title": "2.ª Ley de De Morgan",
+        "expr": "(A + B)' = A' · B'",
+        "desc": "Una compuerta NOR equivale a una AND con entradas negadas."
+      },
+      {
+        "title": "Absorción (y variante)",
+        "expr": "A + A·B = A   |   A + A'·B = A + B",
+        "desc": "Elimina literales redundantes en expresiones SOP."
+      },
+      {
+        "title": "Teorema del Consenso",
+        "expr": "A·B + A'·C + B·C = A·B + A'·C",
+        "desc": "El término B·C es redundante (aunque útil para evitar riesgos estáticos)."
+      }
+    ],
+    "tables": [
+      {
+        "title": "Resumen de teoremas fundamentales del Álgebra de Boole",
+        "subtitle": "Cada teorema posee un dual obtenido al intercambiar (+) ↔ (·) y 0 ↔ 1.",
+        "headers": ["Teorema", "Forma OR (Suma)", "Forma AND (Producto · Dual)"],
+        "rows": [
+          ["Identidad", "A + 0 = A", "A · 1 = A"],
+          ["Nulidad / Acotación", "A + 1 = 1", "A · 0 = 0"],
+          ["Idempotencia", "A + A = A", "A · A = A"],
+          ["Complemento", "A + A' = 1", "A · A' = 0"],
+          ["Involución", "(A')' = A", "(A')' = A"],
+          ["Distributividad", "A + (B·C) = (A+B)·(A+C)", "A·(B+C) = A·B + A·C"],
+          ["Absorción", "A + A·B = A", "A·(A + B) = A"],
+          ["De Morgan", "(A + B)' = A' · B'", "(A · B)' = A' + B'"]
+        ]
+      }
+    ],
+    "callouts": [
+      {
+        "kind": "info",
+        "html": "<strong>Ejemplo paso a paso (Reto 1.2):</strong> <code>F = A'BC' + A'BC + ABC' + ABC</code> = <code>A'B(C' + C) + AB(C' + C)</code> = <code>A'B + AB</code> = <code>(A' + A)B</code> = <strong><code>B</code></strong> (equivale a <code>Σm(2, 3, 6, 7)</code>)."
+      }
+    ],
+    "nextStep": {
+      "tab": "simula",
+      "text": "Prueba expresiones booleanas de hasta 3 variables en Simula y comprueba automáticamente si tu simplificación es 100 % equivalente a la original."
+    }
+  },
+  "evalua": [
+    {
+      "id": "u1t2-q1-demorgan",
+      "pregunta": "Aplicando las Leyes de De Morgan a la expresión F = ((A + B') · C)', ¿cuál expresión equivalente se obtiene?",
+      "opciones": [
+        "A'·B + C'",
+        "A' + B + C'",
+        "(A' · B) · C'",
+        "A·B' + C"
+      ],
+      "correcta": 0,
+      "explicacion": "Primero ((A + B') · C)' = (A + B')' + C'; luego por De Morgan (A + B')' = A' · (B')' = A'·B. Resultado: A'·B + C'."
+    },
+    {
+      "id": "u1t2-q2-absorption",
+      "pregunta": "¿A qué expresión mínima se simplifica F(A, B, C) = A'BC' + A'BC + ABC' + ABC?",
+      "opciones": [
+        "A",
+        "B",
+        "A + B",
+        "B · C"
+      ],
+      "correcta": 1,
+      "explicacion": "Factorizando B: F = B·(A'C' + A'C + AC' + AC) = B·(A'(C'+C) + A(C'+C)) = B·(A' + A) = B·1 = B."
+    },
+    {
+      "id": "u1t2-q3-sop-pos",
+      "pregunta": "Si una función de 3 variables tiene F = Σm(1, 3, 5, 7), ¿cuál es su forma canónica equivalente en Maxitérminos (POS)?",
+      "opciones": [
+        "ΠM(1, 3, 5, 7)",
+        "ΠM(0, 2, 4, 6)",
+        "Σm(0, 2, 4, 6)",
+        "ΠM(0, 1, 2, 3)"
+      ],
+      "correcta": 1,
+      "explicacion": "Los maxitérminos corresponden exactamente a los índices complementarios donde F = 0: si F = 1 en {1, 3, 5, 7}, entonces F = 0 en {0, 2, 4, 6}, por lo que F = ΠM(0, 2, 4, 6)."
+    }
+  ]
+}
